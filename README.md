@@ -1,36 +1,133 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Teacher Assistant - Next.js
+
+This is the Next.js 15 conversion of the AI Teacher Assistant platform, originally built with Vite + React.
+
+## Tech Stack
+
+- **Framework**: Next.js 15 (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS 4
+- **UI Components**: Radix UI (shadcn/ui style)
+- **Icons**: Lucide React
+- **State Management**: React Hooks
+
+## Project Structure
+
+```
+ai-teacher-nextjs/
+├── app/
+│   ├── dashboard/
+│   │   ├── layout.tsx          # Dashboard layout wrapper
+│   │   ├── page.tsx             # Dashboard home
+│   │   ├── documents/           # Documents management (TODO)
+│   │   ├── patterns/            # Paper patterns (TODO)
+│   │   ├── generate/            # Exam generation (TODO)
+│   │   ├── preview/             # Exam preview (TODO)
+│   │   ├── history/             # Exam history (TODO)
+│   │   └── settings/            # Settings (TODO)
+│   ├── login/
+│   │   └── page.tsx             # Login page
+│   ├── signup/
+│   │   └── page.tsx             # Signup page
+│   ├── layout.tsx               # Root layout
+│   ├── page.tsx                 # Landing page
+│   └── globals.css              # Global styles
+├── components/
+│   ├── DashboardLayout.tsx      # Dashboard layout component
+│   └── ui/                      # UI components (TODO: copy from original)
+├── package.json
+├── tailwind.config.ts
+└── tsconfig.json
+```
+
+## Completed Pages
+
+✅ Landing Page (`/`)
+✅ Login Page (`/login`)
+✅ Signup Page (`/signup`)
+✅ Dashboard Home (`/dashboard`)
+✅ Dashboard Layout Component
+
+## TODO: Pages to Convert
+
+The following pages need to be converted from the original Vite project:
+
+- [ ] Documents Management (`/dashboard/documents`)
+- [ ] Paper Patterns List (`/dashboard/patterns`)
+- [ ] Create/Edit Pattern (`/dashboard/patterns/create`, `/dashboard/patterns/edit/:id`)
+- [ ] Generate Exam (`/dashboard/generate`)
+- [ ] Exam Preview (`/dashboard/preview`)
+- [ ] Exam History (`/dashboard/history`)
+- [ ] Settings (`/dashboard/settings`)
+- [ ] Not Found (404)
+
+## TODO: Components to Copy
+
+Copy the following from `AI Teacher Assistant Platform/src/app/components/ui/`:
+
+- All Radix UI component wrappers (button, card, dialog, etc.)
+- Utility functions (utils.ts, use-mobile.ts)
 
 ## Getting Started
 
-First, run the development server:
+### Install Dependencies
+
+```bash
+npm install
+```
+
+### Run Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Build for Production
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+## Key Differences from Vite Version
 
-To learn more about Next.js, take a look at the following resources:
+1. **Routing**: Changed from React Router to Next.js App Router
+   - `Link` from `react-router` → `Link` from `next/link`
+   - `useNavigate()` → `useRouter()` from `next/navigation`
+   - `useLocation()` → `usePathname()` from `next/navigation`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2. **Client Components**: Pages with interactivity need `'use client'` directive
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3. **File Structure**: 
+   - Pages are `page.tsx` files in route folders
+   - Layouts are `layout.tsx` files
+   - No need for separate routing configuration
 
-## Deploy on Vercel
+4. **Image Optimization**: Use `next/image` for images (when needed)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+5. **API Routes**: Can add API routes in `app/api/` folder (for future backend integration)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Next Steps
+
+1. Copy remaining page components from original project
+2. Copy UI components from `components/ui/`
+3. Add API integration (when backend is ready)
+4. Add authentication context/middleware
+5. Add form validation with react-hook-form
+6. Add state management (if needed)
+7. Set up environment variables for API endpoints
+
+## Environment Variables
+
+Create a `.env.local` file:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:3001
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
+
+## License
+
+Private - AI Teacher Assistant Platform

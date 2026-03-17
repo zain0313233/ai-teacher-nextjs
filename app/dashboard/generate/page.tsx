@@ -1,0 +1,573 @@
+'use client';
+
+import { Sparkles, Loader2 } from 'lucide-react';
+import { useState, Suspense, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { api } from '@/lib/api';
+import { toast } from 'sonner';
+
+function GenerateExamContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const preselectedPattern = searchParams.get('pattern');
+  
+  const [patterns, setPatterns] = useState<any[]>([]);
+  const [chapters, setChapters] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadingChapters, setLoadingChapters] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  
+  // New: Generated exam state
+  const [generatedExam, setGeneratedExam] = useState<{
+    fileUrl: string;
+    fileName: string;
+    examData: any;
+  } | null>(null);
+  
+  const [formData, setFormData] = useState({
+    patternId: preselectedPattern || '',
+    subject: '',
+    class: '',
+    section: '',
+    examType: '',
+    chapterStart: '',
+    chapterEnd: '',
+    includeAnswerKeyLayout: false,
+    timeAllowed: '2 Hours',
+    topics: ''
+  });
+
+  useEffect(() => {
+    loadPatterns();
+  }, []);
+
+  useEffect(() => {
+    if (formData.subject) {
+      loadChapters(formData.subject);
+    } else {
+      setChapters([]);
+    }
+  }, [formData.subject]);
+
+  const loadPatterns = async () => {
+    try {
+      const response = await api.getPatterns();
+      // Extract the patterns array from the response
+      const patternsData = Array.isArray(response) ? response : (response.patterns || []);
+      setPatterns(patternsData);
+    } catch (error: any) {
+      console.error('Failed to load patterns:', error);
+      toast.error('Failed to load patterns');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadChapters = async (subject: string) => {
+    setLoadingChapters(true);
+    try {
+      const response = await fetch(`http://localhost:3001/api/documents/chapters?subject=${subject}`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('accessToken')}`
+        }
+      });
+      
+      if (!response.ok) throw new Error('Failed to load chapters');
+      
+      const data = await response.json();
+      
+      if (data.documentsFound && data.chapters.length > 0) {
+        setChapters(data.chapters);
+        toast.success(`Found ${data.totalChapters} chapters`);
+      } else {
+        setChapters([]);
+        toast.info('No chapters found. Please upload a textbook for this subject first.');
+      }
+    } catch (error: any) {
+      console.error('Failed to load chapters:', error);
+      setChapters([]);
+    } finally {
+      setLoadingChapters(false);
+    }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const { name, value, type } = e.target;
+    
+    if (type === 'checkbox') {
+      const checked = (e.target as HTMLInputElement).checked;
+      setFormData(prev => ({ ...prev, [name]: checked }));
+    } else {
+      setFormData(prev => ({ ...prev, [name]: value }));
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Validation
+    if (!formData.subject || !formData.class || !formData.section || !formData.examType) {
+      toast.error('Please fill all required fields');
+      return;
+    }
+
+    // Validate chapter range for mid-term, quiz, practical
+    const needsChapterRange = ['mid-term', 'quiz', 'practical'].includes(formData.examType);
+    if (needsChapterRange && (!formData.chapterStart || !formData.chapterEnd)) {
+      toast.error('Please select chapter range');
+      return;
+    }
+
+    if (needsChapterRange && parseInt(formData.chapterEnd) < parseInt(formData.chapterStart)) {
+      toast.error('End chapter must be after start chapter');
+      return;
+    }
+
+    setGenerating(true);
+
+    try {
+      // Get pattern data if selected
+      let pattern = null;
+      if (formData.patternId) {
+        const selectedPattern = patterns.find(p => p.id === formData.patternId);
+        if (selectedPattern) {
+          pattern = {
+            sections: selectedPattern.sections,
+            instructions: 'Read all questions carefully. Answer all questions.'
+          };
+        }
+      }
+
+      // Prepare request data
+      const requestData = {
+        subject: formData.subject,
+        class: formData.class,
+        section: formData.section,
+        examType: formData.examType,
+        chapterStart: formData.chapterStart ? parseInt(formData.chapterStart) : null,
+        chapterEnd: formData.chapterEnd ? parseInt(formData.chapterEnd) : null,
+        patternId: formData.patternId || null,
+        pattern: pattern || {
+          sections: [],
+          instructions: 'Read all questions carefully.'
+        },
+        includeAnswerKeyLayout: formData.includeAnswerKeyLayout,
+        timeAllowed: formData.timeAllowed,
+        topics: formData.topics.split(',').map(t => t.trim()).filter(t => t)
+      };
+
+      // Call API to generate exam
+      const response = await fetch('http://localhost:3001/api/exams/generate-with-documents', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('accessToken')}`
+        },
+        body: JSON.stringify(requestData)
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to generate exam');
+      }
+
+      // Get the blob and create a URL for it
+      const blob = await response.blob();
+      const contentDisposition = response.headers.get('content-disposition');
+      
+      // Extract filename
+      let filename = 'exam.docx';
+      if (contentDisposition) {
+        const match = contentDisposition.match(/filename="?(.+?)"?$/);
+        if (match) filename = match[1];
+      }
+
+      // Create a URL for the blob
+      const fileUrl = window.URL.createObjectURL(blob);
+
+      // Store the generated exam data
+      setGeneratedExam({
+        fileUrl,
+        fileName: filename,
+        examData: requestData
+      });
+
+      toast.success('Exam generated successfully!');
+      
+      // Scroll to results section
+      setTimeout(() => {
+        document.getElementById('exam-results')?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+
+    } catch (error: any) {
+      console.error('Failed to generate exam:', error);
+      toast.error(error.message || 'Failed to generate exam');
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const showChapterRange = ['mid-term', 'quiz', 'practical'].includes(formData.examType);
+  const filteredEndChapters: any[] = chapters.filter((ch: any) => ch.number > parseInt(formData.chapterStart || '0'));
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-8">
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">Generate Exam</h1>
+        <p className="text-gray-600">Create a custom exam paper based on your teaching materials</p>
+      </div>
+
+      {/* Form */}
+      <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+        <div className="space-y-6">
+          {/* Basic Information */}
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">Basic Information</h2>
+            <div className="grid md:grid-cols-2 gap-6">
+              <div>
+                <label htmlFor="patternId" className="block text-sm font-medium text-gray-700 mb-2">
+                  Select Paper Pattern
+                </label>
+                <select
+                  id="patternId"
+                  name="patternId"
+                  value={formData.patternId}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                >
+                  <option value="">None (Custom Configuration)</option>
+                  {patterns.map(pattern => (
+                    <option key={pattern.id} value={pattern.id}>
+                      {pattern.name} ({pattern.totalMarks} marks)
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-2 text-sm text-gray-500">
+                  Optional: Use a saved pattern or configure manually
+                </p>
+              </div>
+
+              <div>
+                <label htmlFor="subject" className="block text-sm font-medium text-gray-700 mb-2">
+                  Subject *
+                </label>
+                <select
+                  id="subject"
+                  name="subject"
+                  value={formData.subject}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                  required
+                >
+                  <option value="">Select Subject</option>
+                  <option value="Mathematics">Mathematics</option>
+                  <option value="Physics">Physics</option>
+                  <option value="Chemistry">Chemistry</option>
+                  <option value="Biology">Biology</option>
+                  <option value="English">English</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="class" className="block text-sm font-medium text-gray-700 mb-2">
+                  Class/Grade *
+                </label>
+                <input
+                  id="class"
+                  name="class"
+                  type="text"
+                  value={formData.class}
+                  onChange={handleChange}
+                  placeholder="e.g., Grade 10"
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                  required
+                />
+              </div>
+
+              <div>
+                <label htmlFor="section" className="block text-sm font-medium text-gray-700 mb-2">
+                  Section *
+                </label>
+                <input
+                  id="section"
+                  name="section"
+                  type="text"
+                  value={formData.section}
+                  onChange={handleChange}
+                  placeholder="e.g., A"
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                  required
+                />
+              </div>
+
+              <div>
+                <label htmlFor="examType" className="block text-sm font-medium text-gray-700 mb-2">
+                  Exam Type *
+                </label>
+                <select
+                  id="examType"
+                  name="examType"
+                  value={formData.examType}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                  required
+                >
+                  <option value="">Select Type</option>
+                  <option value="mid-term">Mid-Term Exam</option>
+                  <option value="quiz">Quiz</option>
+                  <option value="practical">Practical</option>
+                  <option value="final">Final Exam</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="timeAllowed" className="block text-sm font-medium text-gray-700 mb-2">
+                  Time Allowed *
+                </label>
+                <input
+                  id="timeAllowed"
+                  name="timeAllowed"
+                  type="text"
+                  value={formData.timeAllowed}
+                  onChange={handleChange}
+                  placeholder="e.g., 2 Hours"
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Chapter Information */}
+          {formData.subject && (
+            <div className="border-t border-gray-200 pt-6">
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">Chapter Information</h2>
+              
+              {loadingChapters ? (
+                <div className="flex items-center gap-2 text-gray-600">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Loading chapters...</span>
+                </div>
+              ) : chapters.length > 0 ? (
+                <div className="space-y-4">
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <p className="text-sm text-blue-800">
+                      <span className="font-semibold">Total Chapters:</span> {chapters.length}
+                    </p>
+                  </div>
+
+                  {showChapterRange && (
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <div>
+                        <label htmlFor="chapterStart" className="block text-sm font-medium text-gray-700 mb-2">
+                          Start Chapter *
+                        </label>
+                        <select
+                          id="chapterStart"
+                          name="chapterStart"
+                          value={formData.chapterStart}
+                          onChange={handleChange}
+                          className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                          required={showChapterRange}
+                        >
+                          <option value="">Select Start Chapter</option>
+                          {chapters.map(ch => (
+                            <option key={ch.number} value={ch.number}>
+                              Chapter {ch.number}: {ch.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label htmlFor="chapterEnd" className="block text-sm font-medium text-gray-700 mb-2">
+                          End Chapter *
+                        </label>
+                        <select
+                          id="chapterEnd"
+                          name="chapterEnd"
+                          value={formData.chapterEnd}
+                          onChange={handleChange}
+                          className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                          required={showChapterRange}
+                          disabled={!formData.chapterStart}
+                        >
+                          <option value="">Select End Chapter</option>
+                          {filteredEndChapters.map(ch => (
+                            <option key={ch.number} value={ch.number}>
+                              Chapter {ch.number}: {ch.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  )}
+
+                  {formData.examType === 'final' && (
+                    <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                      <p className="text-sm text-green-800">
+                        Final exam will automatically include questions from all {chapters.length} chapters
+                      </p>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                  <p className="text-sm text-yellow-800">
+                    No chapters found for this subject. Please upload a textbook first.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Topics */}
+          <div className="border-t border-gray-200 pt-6">
+            <label htmlFor="topics" className="block text-sm font-medium text-gray-700 mb-2">
+              Topics to Cover
+            </label>
+            <textarea
+              id="topics"
+              name="topics"
+              value={formData.topics}
+              onChange={handleChange}
+              rows={3}
+              className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+              placeholder="e.g., Thermodynamics, Newton's Laws, Energy Conservation..."
+            ></textarea>
+            <p className="mt-2 text-sm text-gray-500">
+              Optional: Separate multiple topics with commas
+            </p>
+          </div>
+
+          {/* Additional Options */}
+          <div className="border-t border-gray-200 pt-6">
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">Additional Options</h2>
+            <div className="space-y-3">
+              <label className="flex items-center gap-3">
+                <input 
+                  type="checkbox" 
+                  name="includeAnswerKeyLayout"
+                  checked={formData.includeAnswerKeyLayout}
+                  onChange={handleChange}
+                  className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500" 
+                />
+                <div>
+                  <span className="text-gray-700 font-medium">Include Answer Key Layout</span>
+                  <p className="text-sm text-gray-500">Add blank space for students to write answers</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex gap-4 pt-6 border-t border-gray-200">
+            <button
+              type="submit"
+              disabled={generating}
+              className="flex-1 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {generating ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  Generating Exam...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-5 h-5" />
+                  Generate Exam
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => router.push('/dashboard')}
+              className="px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg hover:border-gray-400 transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      </form>
+
+      {/* Generated Exam Results */}
+      {generatedExam && (
+        <div id="exam-results" className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+          <div className="text-center mb-6">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <Sparkles className="w-8 h-8 text-green-600" />
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">Exam Generated Successfully!</h2>
+            <p className="text-gray-600">Your exam is ready to download</p>
+          </div>
+
+          <div className="bg-gray-50 rounded-lg p-6 mb-6">
+            <div className="grid md:grid-cols-2 gap-4 text-center">
+              <div>
+                <p className="text-sm text-gray-600 mb-1">File Name</p>
+                <p className="font-semibold text-gray-900">{generatedExam.fileName}</p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-600 mb-1">Format</p>
+                <p className="font-semibold text-gray-900">DOCX</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex gap-4">
+            <a
+              href={generatedExam.fileUrl}
+              download={generatedExam.fileName}
+              className="flex-1 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors text-center"
+            >
+              Download Exam
+            </a>
+            <button
+              onClick={() => {
+                setGeneratedExam(null);
+                setFormData({
+                  patternId: '',
+                  subject: '',
+                  class: '',
+                  section: '',
+                  examType: '',
+                  chapterStart: '',
+                  chapterEnd: '',
+                  includeAnswerKeyLayout: false,
+                  timeAllowed: '2 Hours',
+                  topics: ''
+                });
+              }}
+              className="px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg hover:border-gray-400 transition-colors"
+            >
+              Generate Another
+            </button>
+            <button
+              onClick={() => router.push('/dashboard/history')}
+              className="px-6 py-3 border-2 border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
+            >
+              View History
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+export default function GenerateExam() {
+  return (
+    <Suspense fallback={<div className="text-center py-8">Loading...</div>}>
+      <GenerateExamContent />
+    </Suspense>
+  );
+}

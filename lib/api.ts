@@ -1,0 +1,262 @@
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+
+interface ApiResponse<T = any> {
+  success: boolean;
+  message?: string;
+  [key: string]: any;
+}
+
+class ApiClient {
+  private getAuthToken(): string | null {
+    if (typeof window === 'undefined') return null;
+    return localStorage.getItem('accessToken');
+  }
+
+  private async request<T>(
+    endpoint: string,
+    options: RequestInit = {}
+  ): Promise<T> {
+    const token = this.getAuthToken();
+    
+    const headers: HeadersInit = {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    };
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Something went wrong');
+    }
+
+    return data;
+  }
+
+  // Auth endpoints
+  async register(name: string, email: string, password: string) {
+    return this.request<ApiResponse>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ name, email, password }),
+    });
+  }
+
+  async verifyEmail(userId: string, otp: string) {
+    return this.request<ApiResponse>('/auth/verify-email', {
+      method: 'POST',
+      body: JSON.stringify({ userId, otp }),
+    });
+  }
+
+  async resendOtp(userId: string) {
+    return this.request<ApiResponse>('/auth/resend-otp', {
+      method: 'POST',
+      body: JSON.stringify({ userId }),
+    });
+  }
+
+  async login(email: string, password: string) {
+    const response = await this.request<ApiResponse>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+
+    if (response.accessToken) {
+      localStorage.setItem('accessToken', response.accessToken);
+      localStorage.setItem('refreshToken', response.refreshToken);
+    }
+
+    return response;
+  }
+
+  async forgotPassword(email: string) {
+    return this.request<ApiResponse>('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  }
+
+  async resetPassword(token: string, newPassword: string) {
+    return this.request<ApiResponse>('/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ token, newPassword }),
+    });
+  }
+
+  async logout() {
+    const refreshToken = localStorage.getItem('refreshToken');
+    
+    await this.request<ApiResponse>('/auth/logout', {
+      method: 'POST',
+      body: JSON.stringify({ refreshToken }),
+    });
+
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+  }
+
+  async refreshToken() {
+    const refreshToken = localStorage.getItem('refreshToken');
+    
+    const response = await this.request<ApiResponse>('/auth/refresh', {
+      method: 'POST',
+      body: JSON.stringify({ refreshToken }),
+    });
+
+    if (response.accessToken) {
+      localStorage.setItem('accessToken', response.accessToken);
+    }
+
+    return response;
+  }
+
+  // User endpoints
+  async getProfile() {
+    return this.request<ApiResponse>('/users/profile');
+  }
+
+  async updateProfile(name: string) {
+    return this.request<ApiResponse>('/users/profile', {
+      method: 'PATCH',
+      body: JSON.stringify({ name }),
+    });
+  }
+
+  async updatePlan(plan: 'FREE' | 'BASIC' | 'PRO') {
+    return this.request<ApiResponse>('/users/plan', {
+      method: 'PATCH',
+      body: JSON.stringify({ plan }),
+    });
+  }
+
+  // Document endpoints
+  async uploadDocument(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const token = this.getAuthToken();
+    const response = await fetch(`${API_BASE_URL}/documents/upload`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+      body: formData,
+    });
+
+    return response.json();
+  }
+
+  async getDocuments() {
+    return this.request<ApiResponse>('/documents');
+  }
+
+  async getDocument(id: string) {
+    return this.request<ApiResponse>(`/documents/${id}`);
+  }
+
+  async getDocumentStatus(id: string) {
+    return this.request<ApiResponse>(`/documents/${id}/status`);
+  }
+
+  async deleteDocument(id: string) {
+    return this.request<ApiResponse>(`/documents/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async getChapters(subject: string) {
+    return this.request<ApiResponse>(`/documents/chapters?subject=${subject}`);
+  }
+
+  // Exam endpoints
+  async generateExam(data: {
+    subject: string;
+    examType: string;
+    topics: string[];
+    structure: {
+      mcqs?: number;
+      shortQuestions?: number;
+      longQuestions?: number;
+    };
+  }) {
+    return this.request<ApiResponse>('/exams/generate', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async getExams() {
+    return this.request<ApiResponse>('/exams');
+  }
+
+  async getExam(id: string) {
+    return this.request<ApiResponse>(`/exams/${id}`);
+  }
+
+  async deleteExam(id: string) {
+    return this.request<ApiResponse>(`/exams/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  // Pattern endpoints
+  async createPattern(data: {
+    name: string;
+    subject: string;
+    totalMarks: number;
+    duration: number;
+    sections: any[];
+  }) {
+    return this.request<ApiResponse>('/patterns', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async getPatterns() {
+    return this.request<ApiResponse>('/patterns');
+  }
+
+  async getPattern(id: string) {
+    return this.request<ApiResponse>(`/patterns/${id}`);
+  }
+
+  async getPatternStats() {
+    return this.request<ApiResponse>('/patterns/stats');
+  }
+
+  async updatePattern(id: string, data: {
+    name?: string;
+    subject?: string;
+    totalMarks?: number;
+    duration?: number;
+    sections?: any[];
+  }) {
+    return this.request<ApiResponse>(`/patterns/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deletePattern(id: string) {
+    return this.request<ApiResponse>(`/patterns/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async markPatternAsUsed(id: string) {
+    return this.request<ApiResponse>(`/patterns/${id}/use`, {
+      method: 'POST',
+    });
+  }
+}
+
+export const api = new ApiClient();
