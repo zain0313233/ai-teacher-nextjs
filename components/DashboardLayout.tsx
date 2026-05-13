@@ -14,7 +14,8 @@ import {
   LogOut,
   Menu,
   X,
-  Layout
+  Layout,
+  FileStack
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
@@ -53,6 +54,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const menuItems = [
     { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { path: '/dashboard/documents', label: 'Documents', icon: FileText },
+    { path: '/dashboard/past-papers', label: 'Past Papers', icon: FileStack },
     { path: '/dashboard/patterns', label: 'Paper Patterns', icon: Layout },
     { path: '/dashboard/generate', label: 'Generate Exam', icon: Sparkles },
     { path: '/dashboard/history', label: 'Exam History', icon: History },

@@ -18,9 +18,9 @@ class ApiClient {
   ): Promise<T> {
     const token = this.getAuthToken();
     
-    const headers: HeadersInit = {
+    const headers: Record<string, string> = {
       'Content-Type': 'application/json',
-      ...options.headers,
+      ...(options.headers as Record<string, string>),
     };
 
     if (token) {
@@ -255,6 +255,35 @@ class ApiClient {
   async markPatternAsUsed(id: string) {
     return this.request<ApiResponse>(`/patterns/${id}/use`, {
       method: 'POST',
+    });
+  }
+
+  async createPatternWithAI(prompt: string) {
+    return this.request<ApiResponse>('/patterns/create-with-ai', {
+      method: 'POST',
+      body: JSON.stringify({ prompt }),
+    });
+  }
+
+  // AI Exam Assistant endpoints
+  async chatWithAssistant(message: string, context?: {
+    subject?: string;
+    class?: string;
+    examType?: string;
+  }) {
+    return this.request<ApiResponse>('/exam-assistant/chat', {
+      method: 'POST',
+      body: JSON.stringify({ message, context }),
+    });
+  }
+
+  async getAssistantHistory() {
+    return this.request<ApiResponse>('/exam-assistant/history');
+  }
+
+  async clearAssistantHistory() {
+    return this.request<ApiResponse>('/exam-assistant/history', {
+      method: 'DELETE',
     });
   }
 }
