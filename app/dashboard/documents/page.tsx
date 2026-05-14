@@ -34,6 +34,10 @@ export default function Documents() {
   const [uploadMode, setUploadMode] = useState<'chapter' | 'fullbook'>('chapter');
   const [chapterNumber, setChapterNumber] = useState('');
   const [chapterName, setChapterName] = useState('');
+  
+  // New: Education level and class
+  const [level, setLevel] = useState('matric');
+  const [classValue, setClassValue] = useState('10');
 
   // Load documents on mount
   useEffect(() => {
@@ -111,6 +115,17 @@ export default function Documents() {
   };
 
   const uploadFiles = async (files: File[]) => {
+    // Validate level and class
+    if (!level) {
+      toast.error('Please select education level');
+      return;
+    }
+    
+    if (['matric', 'fsc'].includes(level) && !classValue) {
+      toast.error(`Please select class for ${level}`);
+      return;
+    }
+    
     // Validate chapter mode requirements
     if (uploadMode === 'chapter') {
       if (!selectedSubject) {
@@ -205,6 +220,12 @@ export default function Documents() {
       const xhr = new XMLHttpRequest();
       const formData = new FormData();
       formData.append('file', file);
+      
+      // Add level and class
+      formData.append('level', level);
+      if (classValue) {
+        formData.append('class', classValue);
+      }
 
       // Add chapter metadata if in chapter mode
       if (uploadMode === 'chapter') {
@@ -435,6 +456,77 @@ export default function Documents() {
             <option value="Biology">Biology</option>
             <option value="English">English</option>
           </select>
+        </div>
+
+        {/* Education Level and Class Selection */}
+        <div className="grid md:grid-cols-2 gap-4 pt-4 border-t border-gray-200">
+          <div>
+            <label htmlFor="level" className="block text-sm font-medium text-gray-700 mb-2">
+              Education Level <span className="text-red-500">*</span>
+            </label>
+            <select
+              id="level"
+              value={level}
+              onChange={(e) => {
+                setLevel(e.target.value);
+                // Auto-set class based on level
+                if (e.target.value === 'matric') setClassValue('10');
+                else if (e.target.value === 'fsc') setClassValue('11');
+                else if (e.target.value === 'bs') setClassValue('BS-1');
+                else setClassValue('');
+              }}
+              className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+              required
+            >
+              <option value="matric">Matric (9-10)</option>
+              <option value="fsc">FSc/FA/ICS (11-12)</option>
+              <option value="bs">Bachelor's (BS/BA/BBA)</option>
+              <option value="ms">Master's (MS/MA/MBA)</option>
+              <option value="phd">PhD</option>
+              <option value="competitive">Competitive Exams (CSS/PMS)</option>
+            </select>
+          </div>
+
+          {/* Class Selection - Show only for matric, fsc, bs */}
+          {['matric', 'fsc', 'bs'].includes(level) && (
+            <div>
+              <label htmlFor="class" className="block text-sm font-medium text-gray-700 mb-2">
+                Class {['matric', 'fsc'].includes(level) && <span className="text-red-500">*</span>}
+              </label>
+              <select
+                id="class"
+                value={classValue}
+                onChange={(e) => setClassValue(e.target.value)}
+                className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                required={['matric', 'fsc'].includes(level)}
+              >
+                {level === 'matric' && (
+                  <>
+                    <option value="9">9th Class</option>
+                    <option value="10">10th Class</option>
+                  </>
+                )}
+                {level === 'fsc' && (
+                  <>
+                    <option value="11">11th Class (Part 1)</option>
+                    <option value="12">12th Class (Part 2)</option>
+                  </>
+                )}
+                {level === 'bs' && (
+                  <>
+                    <option value="BS-1">Semester 1</option>
+                    <option value="BS-2">Semester 2</option>
+                    <option value="BS-3">Semester 3</option>
+                    <option value="BS-4">Semester 4</option>
+                    <option value="BS-5">Semester 5</option>
+                    <option value="BS-6">Semester 6</option>
+                    <option value="BS-7">Semester 7</option>
+                    <option value="BS-8">Semester 8</option>
+                  </>
+                )}
+              </select>
+            </div>
+          )}
         </div>
 
         {/* Chapter Fields (only for chapter mode) */}
