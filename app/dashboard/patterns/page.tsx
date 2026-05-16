@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
 import PatternPreviewModal from './create/PatternPreviewModal';
+import AIPatternAssistant from './create/AIPatternAssistant';
 
 interface Pattern {
   id: string;
@@ -40,7 +41,8 @@ export default function PaperPatterns() {
     try {
       setLoading(true);
       const response = await api.getPatterns();
-      setPatterns(response);
+      const patternsData = Array.isArray(response) ? response : (response.patterns || []);
+      setPatterns(patternsData);
     } catch (error: any) {
       toast.error(error.message || 'Failed to load patterns');
     } finally {
@@ -51,10 +53,17 @@ export default function PaperPatterns() {
   const loadStats = async () => {
     try {
       const response = await api.getPatternStats();
-      setStats(response);
+      setStats(response.stats || response);
     } catch (error: any) {
       console.error('Failed to load stats:', error);
     }
+  };
+
+  const handleAIPatternCreated = (pattern: any) => {
+    // Reload patterns list to show the newly created pattern
+    toast.success(`Pattern "${pattern.name}" created successfully!`);
+    loadPatterns();
+    loadStats();
   };
 
   const handleDelete = async (id: string, name: string) => {
@@ -223,6 +232,9 @@ export default function PaperPatterns() {
           instructions=""
         />
       )}
+
+      {/* AI Pattern Assistant */}
+      <AIPatternAssistant onPatternCreated={handleAIPatternCreated} />
     </div>
   );
 }

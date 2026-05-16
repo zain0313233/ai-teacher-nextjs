@@ -12,7 +12,8 @@ export default function Signup() {
     name: '',
     email: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
+    role: 'USER' // Default to USER (Student)
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -37,7 +38,7 @@ export default function Signup() {
     setLoading(true);
 
     try {
-      const response = await api.register(formData.name, formData.email, formData.password);
+      const response = await api.register(formData.name, formData.email, formData.password, formData.role);
       setUserId(response.user.id);
       setShowOtpModal(true);
     } catch (err: any) {
@@ -131,6 +132,44 @@ export default function Signup() {
                 placeholder="teacher@school.com"
                 required
               />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-3">
+                I am a...
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, role: 'USER' })}
+                  className={`p-4 border-2 rounded-lg transition-all ${
+                    formData.role === 'USER'
+                      ? 'border-blue-600 bg-blue-50 text-blue-700'
+                      : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
+                  }`}
+                >
+                  <div className="text-center">
+                    <div className="text-2xl mb-1">🎓</div>
+                    <div className="font-medium">Student</div>
+                    <div className="text-xs mt-1 opacity-75">Practice & Learn</div>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, role: 'TEACHER' })}
+                  className={`p-4 border-2 rounded-lg transition-all ${
+                    formData.role === 'TEACHER'
+                      ? 'border-blue-600 bg-blue-50 text-blue-700'
+                      : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
+                  }`}
+                >
+                  <div className="text-center">
+                    <div className="text-2xl mb-1">👨‍🏫</div>
+                    <div className="font-medium">Teacher</div>
+                    <div className="text-xs mt-1 opacity-75">Create Exams</div>
+                  </div>
+                </button>
+              </div>
             </div>
 
             <div>

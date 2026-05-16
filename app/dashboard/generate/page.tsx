@@ -5,6 +5,7 @@ import { useState, Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
+import { AIExamAssistant } from '@/components/AIExamAssistant';
 
 function GenerateExamContent() {
   const router = useRouter();
@@ -34,7 +35,9 @@ function GenerateExamContent() {
     chapterEnd: '',
     includeAnswerKeyLayout: false,
     timeAllowed: '2 Hours',
-    topics: ''
+    topics: '',
+    usePastPaperIntelligence: true,  // NEW!
+    generationMode: 'smart'  // NEW!
   });
 
   useEffect(() => {
@@ -153,7 +156,9 @@ function GenerateExamContent() {
         },
         includeAnswerKeyLayout: formData.includeAnswerKeyLayout,
         timeAllowed: formData.timeAllowed,
-        topics: formData.topics.split(',').map(t => t.trim()).filter(t => t)
+        topics: formData.topics.split(',').map(t => t.trim()).filter(t => t),
+        usePastPaperIntelligence: formData.usePastPaperIntelligence,  // NEW!
+        generationMode: formData.generationMode  // NEW!
       };
 
       // Call API to generate exam
@@ -448,6 +453,92 @@ function GenerateExamContent() {
             </p>
           </div>
 
+          {/* Past Paper Intelligence */}
+          <div className="border-t border-gray-200 pt-6">
+            <h2 className="text-xl font-semibold text-gray-900 mb-4 flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-yellow-500" />
+              Past Paper Intelligence
+            </h2>
+            
+            <div className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg p-6 mb-4">
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0">
+                  <svg className="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                  </svg>
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-gray-900 mb-2">AI learns from real Punjab Board patterns</h3>
+                  <p className="text-sm text-gray-700 mb-3">
+                    Enable this to generate exams based on analyzed past papers. The AI will prioritize frequently repeated topics and question patterns.
+                  </p>
+                  <div className="space-y-2 text-sm text-gray-600">
+                    <div className="flex items-center gap-2">
+                      <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                      <span>Identifies high-frequency topics</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                      <span>Follows real board exam patterns</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <svg className="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                      <span>Generates relevant, exam-ready questions</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <label className="flex items-center gap-3">
+                <input 
+                  type="checkbox" 
+                  name="usePastPaperIntelligence"
+                  checked={formData.usePastPaperIntelligence || false}
+                  onChange={handleChange}
+                  className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500" 
+                />
+                <div>
+                  <span className="text-gray-700 font-medium">Enable Past Paper Intelligence</span>
+                  <p className="text-sm text-gray-500">Use analyzed patterns from uploaded past papers</p>
+                </div>
+              </label>
+
+              {formData.usePastPaperIntelligence && (
+                <div className="ml-8 space-y-3">
+                  <div>
+                    <label htmlFor="generationMode" className="block text-sm font-medium text-gray-700 mb-2">
+                      Generation Mode
+                    </label>
+                    <select
+                      id="generationMode"
+                      name="generationMode"
+                      value={formData.generationMode || 'smart'}
+                      onChange={handleChange}
+                      className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                    >
+                      <option value="normal">Normal - Balanced mix of textbook and patterns</option>
+                      <option value="smart">Smart - Prioritize important patterns</option>
+                      <option value="prediction">Prediction - Only high-frequency topics (Exam Prep Mode)</option>
+                    </select>
+                    <p className="mt-2 text-sm text-gray-500">
+                      {formData.generationMode === 'prediction' && '🔥 Best for exam preparation - focuses on most likely topics'}
+                      {formData.generationMode === 'smart' && '⚡ Recommended - balances coverage with priority'}
+                      {formData.generationMode === 'normal' && '📚 Standard - includes all topics with pattern guidance'}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
           {/* Additional Options */}
           <div className="border-t border-gray-200 pt-6">
             <h2 className="text-xl font-semibold text-gray-900 mb-4">Additional Options</h2>
@@ -543,7 +634,9 @@ function GenerateExamContent() {
                   chapterEnd: '',
                   includeAnswerKeyLayout: false,
                   timeAllowed: '2 Hours',
-                  topics: ''
+                  topics: '',
+                  usePastPaperIntelligence: true,
+                  generationMode: 'smart'
                 });
               }}
               className="px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg hover:border-gray-400 transition-colors"
@@ -559,6 +652,38 @@ function GenerateExamContent() {
           </div>
         </div>
       )}
+
+      {/* AI Exam Assistant */}
+      <AIExamAssistant 
+        context={{
+          subject: formData.subject,
+          class: formData.class,
+          examType: formData.examType
+        }}
+        onExamGenerated={(examData) => {
+          // Handle exam generated via chat
+          if (examData.files && examData.files.length > 0) {
+            const file = examData.files[0];
+            const blob = new Blob([file[1]], { 
+              type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' 
+            });
+            const fileUrl = window.URL.createObjectURL(blob);
+            
+            setGeneratedExam({
+              fileUrl,
+              fileName: file[0],
+              examData: examData.exam_preview
+            });
+            
+            toast.success('Exam generated via AI Assistant!');
+            
+            // Scroll to results
+            setTimeout(() => {
+              document.getElementById('exam-results')?.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+          }
+        }}
+      />
     </div>
   );
 }

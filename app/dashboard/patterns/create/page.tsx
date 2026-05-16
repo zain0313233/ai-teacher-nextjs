@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
 import PatternPreviewModal from './PatternPreviewModal';
+import AIPatternAssistant from './AIPatternAssistant';
 
 interface Section {
   id: string;
@@ -37,6 +38,14 @@ export default function CreatePattern() {
     }
   ]);
 
+  const handleAIPatternCreated = (pattern: any) => {
+    // Redirect to patterns list to show the newly created pattern
+    toast.success(`Pattern "${pattern.name}" created successfully!`);
+    setTimeout(() => {
+      router.push('/dashboard/patterns');
+    }, 1000);
+  };
+
   const addSection = () => {
     const newSection: Section = {
       id: Date.now().toString(),
@@ -54,9 +63,24 @@ export default function CreatePattern() {
   };
 
   const updateSection = (id: string, field: keyof Section, value: string | number) => {
-    setSections(sections.map(section => 
-      section.id === id ? { ...section, [field]: value } : section
-    ));
+    setSections(sections.map(section => {
+      if (section.id === id) {
+        const updatedSection = { ...section, [field]: value };
+        
+        // For MCQ sections, always set questionsToAttempt equal to numberOfQuestions
+        if (updatedSection.questionType === 'MCQ') {
+          updatedSection.questionsToAttempt = updatedSection.numberOfQuestions;
+        }
+        
+        // If changing question type to MCQ, sync questionsToAttempt
+        if (field === 'questionType' && value === 'MCQ') {
+          updatedSection.questionsToAttempt = updatedSection.numberOfQuestions;
+        }
+        
+        return updatedSection;
+      }
+      return section;
+    }));
   };
 
   const calculateTotalMarks = () => {
@@ -449,6 +473,9 @@ export default function CreatePattern() {
         sections={sections}
         instructions={instructions}
       />
+
+      {/* AI Pattern Assistant */}
+      <AIPatternAssistant onPatternCreated={handleAIPatternCreated} />
     </div>
   );
 }
