@@ -22,7 +22,17 @@ export default function Login() {
 
     try {
       const response = await api.login(email, password);
-      router.push('/dashboard');
+      
+      // Role-based redirect
+      const userRole = response.user?.role || response.role;
+      
+      if (userRole === 'ADMIN') {
+        router.push('/admin/dashboard');
+      } else if (userRole === 'TEACHER') {
+        router.push('/teacher/dashboard');
+      } else {
+        router.push('/dashboard'); // USER/Student
+      }
     } catch (err: any) {
       setError(err.message || 'Login failed');
     } finally {

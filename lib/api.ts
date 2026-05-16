@@ -42,10 +42,10 @@ class ApiClient {
   }
 
   // Auth endpoints
-  async register(name: string, email: string, password: string) {
+  async register(name: string, email: string, password: string, role: string = 'USER') {
     return this.request<ApiResponse>('/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify({ name, email, password, role }),
     });
   }
 
@@ -231,6 +231,16 @@ class ApiClient {
 
   async getPatternStats() {
     return this.request<ApiResponse>('/patterns/stats');
+  }
+
+  // Paper Pattern Analysis (for teachers)
+  async getPaperPatterns(subject: string, classLevel: string, chapter: number | null = null) {
+    const params = new URLSearchParams({
+      subject,
+      class: classLevel,
+      ...(chapter && { chapter: chapter.toString() }),
+    });
+    return this.request<ApiResponse>(`/past-papers/pattern-analysis?${params}`);
   }
 
   async updatePattern(id: string, data: {
