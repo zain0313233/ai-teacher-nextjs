@@ -71,14 +71,14 @@ What would you like help with today?`,
       
       const assistantMessage: Message = {
         role: 'assistant',
-        content: response.response,
-        suggestions: response.suggestions
+        content: response.response || response.message || 'Done.',
+        suggestions: response.suggestions || response.next_suggestions
       };
 
       setMessages(prev => [...prev, assistantMessage]);
 
-      if (response.tool_used === 'exam_generator' && response.tool_result) {
-        onExamGenerated?.(response.tool_result);
+      if (response.tool_used === 'exam_generator_tool' && response.data?.download_ready) {
+        onExamGenerated?.(response.data);
       }
 
     } catch (error: any) {

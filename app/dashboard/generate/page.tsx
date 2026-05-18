@@ -179,10 +179,18 @@ function GenerateExamContent() {
       const blob = await response.blob();
       const contentDisposition = response.headers.get('content-disposition');
       
-      // Extract filename
-      let filename = 'exam.docx';
+      // Extract filename from header, or build a descriptive one from form data
+      const buildFallbackName = () => {
+        const subj = (formData.subject || 'Exam').replace(/\s+/g, '_');
+        const cls = formData.class ? `_Class${formData.class}` : '';
+        const typeMap: Record<string, string> = { 'quiz': 'Quiz', 'mid-term': 'Mid_Term', 'final': 'Final_Exam', 'practical': 'Practical' };
+        const typ = typeMap[formData.examType] || (formData.examType || 'Exam').replace(/[\s-]+/g, '_');
+        return `${subj}${cls}_${typ}.docx`;
+      };
+
+      let filename = buildFallbackName();
       if (contentDisposition) {
-        const match = contentDisposition.match(/filename="?(.+?)"?$/);
+        const match = contentDisposition.match(/filename="?([^"]+)"?/);
         if (match) filename = match[1];
       }
 
@@ -661,17 +669,23 @@ function GenerateExamContent() {
           examType: formData.examType
         }}
         onExamGenerated={(examData) => {
-          // Handle exam generated via chat
+          // Handle exam generated via chat (files are base64 encoded)
           if (examData.files && examData.files.length > 0) {
             const file = examData.files[0];
-            const blob = new Blob([file[1]], { 
+            // Decode base64 to binary
+            const binaryStr = atob(file.data);
+            const bytes = new Uint8Array(binaryStr.length);
+            for (let i = 0; i < binaryStr.length; i++) {
+              bytes[i] = binaryStr.charCodeAt(i);
+            }
+            const blob = new Blob([bytes], { 
               type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' 
             });
             const fileUrl = window.URL.createObjectURL(blob);
             
             setGeneratedExam({
               fileUrl,
-              fileName: file[0],
+              fileName: file.filename,
               examData: examData.exam_preview
             });
             

@@ -9,6 +9,7 @@ interface Section {
   numberOfQuestions: number;
   questionsToAttempt?: number;
   marksPerQuestion: number;
+  notes?: string;
 }
 
 interface PatternPreviewModalProps {
@@ -102,9 +103,10 @@ export default function PatternPreviewModal({
               const questionsText = section.questionType !== 'MCQ' && section.questionsToAttempt && section.questionsToAttempt < section.numberOfQuestions
                 ? `${section.questionsToAttempt}/${section.numberOfQuestions}`
                 : `${section.numberOfQuestions}`;
+              const notesHtml = section.notes ? `<br><small style="color:#666;font-style:italic">${section.notes}</small>` : '';
               return `
               <tr>
-                <td>${section.name}</td>
+                <td>${section.name}${notesHtml}</td>
                 <td>${section.questionType}</td>
                 <td>${questionsText}</td>
                 <td>${section.marksPerQuestion}</td>
@@ -119,9 +121,11 @@ export default function PatternPreviewModal({
           const attemptText = section.questionType !== 'MCQ' && section.questionsToAttempt && section.questionsToAttempt < section.numberOfQuestions
             ? ` - Attempt any ${section.questionsToAttempt} questions`
             : '';
+          const noteHtml = section.notes ? `<div style="font-style:italic;color:#666;margin-bottom:10px;margin-left:20px">Note: ${section.notes}</div>` : '';
           return `
           <div class="section">
             <div class="section-title">${section.name}: ${section.questionType} (${toAttempt * section.marksPerQuestion} marks)${attemptText}</div>
+            ${noteHtml}
             ${Array.from({ length: section.numberOfQuestions }, (_, i) => `
               <div class="question-line">
                 <strong>Q${i + 1}.</strong> [${section.questionType}] (${section.marksPerQuestion} marks)
@@ -249,7 +253,12 @@ export default function PatternPreviewModal({
                       
                       return (
                         <tr key={section.name}>
-                          <td className="border border-gray-800 p-2">{section.name}</td>
+                          <td className="border border-gray-800 p-2">
+                            {section.name}
+                            {section.notes && (
+                              <div className="text-xs text-gray-500 mt-1 italic">{section.notes}</div>
+                            )}
+                          </td>
                           <td className="border border-gray-800 p-2">{section.questionType}</td>
                           <td className="border border-gray-800 p-2 text-center">{questionsText}</td>
                           <td className="border border-gray-800 p-2 text-center">{section.marksPerQuestion}</td>
@@ -274,6 +283,11 @@ export default function PatternPreviewModal({
                       <h2 className="text-xl font-bold mb-4 pb-2 border-b border-gray-800">
                         {section.name}: {section.questionType} ({toAttempt * section.marksPerQuestion} marks){attemptText}
                       </h2>
+                      {section.notes && (
+                        <p className="text-sm text-gray-600 italic mb-3 ml-1">
+                          Note: {section.notes}
+                        </p>
+                      )}
                       
                       <div className="space-y-4">
                         {Array.from({ length: section.numberOfQuestions }, (_, qIdx) => (

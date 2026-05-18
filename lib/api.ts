@@ -233,14 +233,22 @@ class ApiClient {
     return this.request<ApiResponse>('/patterns/stats');
   }
 
+  // Past Papers
+  async getPastPapers() {
+    return this.request<ApiResponse>('/past-papers');
+  }
+
   // Paper Pattern Analysis (for teachers)
   async getPaperPatterns(subject: string, classLevel: string, chapter: number | null = null) {
-    const params = new URLSearchParams({
-      subject,
-      class: classLevel,
-      ...(chapter && { chapter: chapter.toString() }),
+    const chapters = chapter ? [chapter] : [];
+    return this.request<ApiResponse>(`/past-papers/patterns`, {
+      method: 'POST',
+      body: JSON.stringify({
+        subject,
+        chapters,
+        mode: 'smart',
+      }),
     });
-    return this.request<ApiResponse>(`/past-papers/pattern-analysis?${params}`);
   }
 
   async updatePattern(id: string, data: {
