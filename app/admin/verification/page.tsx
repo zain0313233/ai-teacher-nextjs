@@ -34,7 +34,8 @@ export default function ContentVerification() {
   const fetchPendingContent = async () => {
     try {
       const token = localStorage.getItem('accessToken');
-      const response = await fetch('http://localhost:3001/api/admin/verification/pending', {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/admin/verification/pending`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
@@ -52,7 +53,8 @@ export default function ContentVerification() {
   const handleApprove = async (documentId: string) => {
     try {
       const token = localStorage.getItem('accessToken');
-      const response = await fetch(`http://localhost:3001/api/admin/verification/${documentId}/approve`, {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/admin/verification/${documentId}/approve`, {
         method: 'PATCH',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -74,7 +76,8 @@ export default function ContentVerification() {
 
     try {
       const token = localStorage.getItem('accessToken');
-      const response = await fetch(`http://localhost:3001/api/admin/verification/${documentId}/reject`, {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/admin/verification/${documentId}/reject`, {
         method: 'PATCH',
         headers: {
           'Authorization': `Bearer ${token}`,

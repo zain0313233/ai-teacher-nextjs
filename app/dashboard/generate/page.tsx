@@ -69,7 +69,8 @@ function GenerateExamContent() {
   const loadChapters = async (subject: string) => {
     setLoadingChapters(true);
     try {
-      const response = await fetch(`http://localhost:3001/api/documents/chapters?subject=${subject}`, {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/documents/chapters?subject=${subject}`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('accessToken')}`
         }
@@ -162,7 +163,8 @@ function GenerateExamContent() {
       };
 
       // Call API to generate exam
-      const response = await fetch('http://localhost:3001/api/exams/generate-with-documents', {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/exams/generate-with-documents`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

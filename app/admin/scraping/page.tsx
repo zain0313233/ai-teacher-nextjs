@@ -78,7 +78,8 @@ export default function AdminScraping() {
       }
       
       // Call backend API to start scraping
-      const response = await fetch('http://localhost:3001/api/admin/scraping/start', {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/admin/scraping/start`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

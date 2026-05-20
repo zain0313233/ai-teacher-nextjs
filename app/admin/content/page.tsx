@@ -159,7 +159,8 @@ export default function AdminContentUpload() {
 
   const uploadToBackend = async (fd: FormData) => {
     const token = localStorage.getItem('accessToken');
-    const res = await fetch('http://localhost:3001/api/admin/content/upload', {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+    const res = await fetch(`${API_URL}/admin/content/upload`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
       body: fd,

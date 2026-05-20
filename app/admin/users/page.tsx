@@ -37,7 +37,8 @@ export default function ManageUsers() {
       if (roleFilter) params.append('role', roleFilter);
       if (searchQuery) params.append('search', searchQuery);
 
-      const response = await fetch(`http://localhost:3001/api/admin/users?${params}`, {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/admin/users?${params}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
@@ -63,7 +64,8 @@ export default function ManageUsers() {
 
     try {
       const token = localStorage.getItem('accessToken');
-      const response = await fetch(`http://localhost:3001/api/admin/users/${selectedUser.id}/role`, {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/admin/users/${selectedUser.id}/role`, {
         method: 'PATCH',
         headers: {
           'Authorization': `Bearer ${token}`,
