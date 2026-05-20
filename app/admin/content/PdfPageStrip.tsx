@@ -121,14 +121,14 @@ export default function PdfPageStrip({
         <div className="mb-3">
           <div className="flex justify-between text-xs text-gray-400 mb-1">
             <span className="flex items-center gap-1.5">
-              <Loader className="w-3 h-3 animate-spin text-purple-400" />
+              <Loader className="w-3 h-3 animate-spin text-admin-400" />
               Rendering page thumbnails…
             </span>
             <span className="font-medium">{pct}%</span>
           </div>
           <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-purple-400 to-blue-400 rounded-full transition-all duration-300"
+              className="h-full bg-gradient-to-r from-admin-400 to-blue-400 rounded-full transition-all duration-300"
               style={{ width: `${pct}%` }}
             />
           </div>
@@ -255,7 +255,7 @@ export default function PdfPageStrip({
       {isDone && totalPages > 0 && !selectMode && (
         <p className="text-[10px] text-gray-400 text-center mt-1.5">
           {totalPages} pages · scroll to navigate ·{' '}
-          <span className="text-purple-400">colored = assigned to a chapter</span>
+          <span className="text-admin-400">colored = assigned to a chapter</span>
         </p>
       )}
     </div>
