@@ -42,10 +42,17 @@ class ApiClient {
   }
 
   // Auth endpoints
-  async register(name: string, email: string, password: string, role: string = 'USER') {
+  async register(payload: {
+    name: string; email: string; password: string; role: string;
+    educationLevel?: string; classGrade?: string; group?: string; board?: string;
+    degree?: string; semester?: string; subjects?: string[]; targetExam?: string;
+    schoolName?: string; city?: string;
+    subjectsTaught?: string[]; classesTaught?: string[];
+    institutionType?: string; experienceYears?: number;
+  }) {
     return this.request<ApiResponse>('/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ name, email, password, role }),
+      body: JSON.stringify(payload),
     });
   }
 
@@ -134,6 +141,17 @@ class ApiClient {
     return this.request<ApiResponse>('/users/plan', {
       method: 'PATCH',
       body: JSON.stringify({ plan }),
+    });
+  }
+
+  async getMyProfile() {
+    return this.request<ApiResponse>('/users/me/profile');
+  }
+
+  async updateMyProfile(data: Record<string, any>) {
+    return this.request<ApiResponse>('/users/me/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(data),
     });
   }
 

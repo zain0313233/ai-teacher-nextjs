@@ -89,10 +89,10 @@ export function TeacherDashboardLayout({ children }: { children: React.ReactNode
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ background: '#0F1117' }}>
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
+          <div className="w-16 h-16 border-4 border-t-transparent rounded-full animate-spin mx-auto mb-4" style={{ borderColor: '#00C9A7', borderTopColor: 'transparent' }}></div>
+          <p style={{ color: '#8B92A5' }}>Loading...</p>
         </div>
       </div>
     );
@@ -102,23 +102,23 @@ export function TeacherDashboardLayout({ children }: { children: React.ReactNode
   const mainPadding = collapsed ? 'lg:pl-[72px]' : 'lg:pl-64';
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ background: '#0F1117' }}>
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 ${sidebarWidth} bg-white border-r border-gray-200 transition-all duration-300 ease-in-out
-          lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`fixed inset-y-0 left-0 z-50 ${sidebarWidth} transition-all duration-300 ease-in-out lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        style={{ background: '#1A1F2E', borderRight: '1px solid #2A2F3E' }}
       >
         <div className="flex flex-col h-full">
           {/* Logo area */}
-          <div className="flex items-center h-16 px-4 border-b border-gray-200">
+          <div className="flex items-center h-16 px-4" style={{ borderBottom: '1px solid #2A2F3E' }}>
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
+              <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: '#00C9A7' }}>
                 <GraduationCap className="w-5 h-5 text-white" />
               </div>
               {!collapsed && (
                 <div className="overflow-hidden">
-                  <p className="font-semibold text-gray-900 text-sm leading-tight truncate">AI Teacher</p>
-                  <p className="text-[11px] text-blue-600 leading-tight">Teacher Portal</p>
+                  <p className="font-semibold text-white text-sm leading-tight truncate">AI Teacher</p>
+                  <p className="text-[11px] leading-tight" style={{ color: '#00C9A7' }}>Teacher Portal</p>
                 </div>
               )}
             </div>
@@ -127,12 +127,13 @@ export function TeacherDashboardLayout({ children }: { children: React.ReactNode
           {/* Collapse toggle */}
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="hidden lg:flex absolute -right-3 top-[70px] w-6 h-6 bg-white border border-gray-200 rounded-full items-center justify-center shadow-sm hover:bg-gray-50 z-10"
+            className="hidden lg:flex absolute -right-3 top-[70px] w-6 h-6 rounded-full items-center justify-center shadow-sm z-10"
+            style={{ background: '#1A1F2E', border: '1px solid #2A2F3E' }}
           >
             {collapsed ? (
-              <ChevronRight className="w-3.5 h-3.5 text-gray-500" />
+              <ChevronRight className="w-3.5 h-3.5" style={{ color: '#8B92A5' }} />
             ) : (
-              <ChevronLeft className="w-3.5 h-3.5 text-gray-500" />
+              <ChevronLeft className="w-3.5 h-3.5" style={{ color: '#8B92A5' }} />
             )}
           </button>
 
@@ -148,18 +149,20 @@ export function TeacherDashboardLayout({ children }: { children: React.ReactNode
                       href={item.path}
                       onClick={() => setMobileOpen(false)}
                       title={collapsed ? item.label : undefined}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 group relative ${
-                        isActive
-                          ? 'bg-blue-600 text-white shadow-sm'
-                          : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-                      }`}
+                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 group relative"
+                      style={isActive
+                        ? { background: '#00C9A7', color: '#fff' }
+                        : { color: '#8B92A5' }
+                      }
+                      onMouseEnter={(e) => { if (!isActive) (e.currentTarget as HTMLElement).style.background = '#232938'; }}
+                      onMouseLeave={(e) => { if (!isActive) (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
                     >
-                      <Icon className={`w-5 h-5 flex-shrink-0 ${isActive ? 'text-white' : ''}`} />
+                      <Icon className="w-5 h-5 flex-shrink-0" />
                       {!collapsed && (
                         <span className="text-sm font-medium truncate">{item.label}</span>
                       )}
                       {collapsed && (
-                        <span className="absolute left-full ml-3 px-2 py-1 bg-gray-900 text-white text-xs rounded-md whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all pointer-events-none z-50">
+                        <span className="absolute left-full ml-3 px-2 py-1 text-xs rounded-md whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all pointer-events-none z-50" style={{ background: '#0F1117', color: '#fff', border: '1px solid #2A2F3E' }}>
                           {item.label}
                         </span>
                       )}
@@ -171,16 +174,19 @@ export function TeacherDashboardLayout({ children }: { children: React.ReactNode
           </nav>
 
           {/* Logout */}
-          <div className="px-3 py-4 border-t border-gray-200">
+          <div className="px-3 py-4" style={{ borderTop: '1px solid #2A2F3E' }}>
             <button
               onClick={handleLogout}
               title={collapsed ? 'Logout' : undefined}
-              className="flex items-center gap-3 px-3 py-2.5 w-full text-gray-600 hover:bg-red-50 hover:text-red-600 rounded-lg transition-colors group relative"
+              className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg transition-all duration-150 group relative"
+              style={{ color: '#8B92A5' }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'rgba(239,68,68,0.1)'; (e.currentTarget as HTMLElement).style.color = '#f87171'; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; (e.currentTarget as HTMLElement).style.color = '#8B92A5'; }}
             >
               <LogOut className="w-5 h-5 flex-shrink-0" />
               {!collapsed && <span className="text-sm font-medium">Logout</span>}
               {collapsed && (
-                <span className="absolute left-full ml-3 px-2 py-1 bg-gray-900 text-white text-xs rounded-md whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all pointer-events-none z-50">
+                <span className="absolute left-full ml-3 px-2 py-1 text-xs rounded-md whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all pointer-events-none z-50" style={{ background: '#0F1117', color: '#fff', border: '1px solid #2A2F3E' }}>
                   Logout
                 </span>
               )}
@@ -192,40 +198,42 @@ export function TeacherDashboardLayout({ children }: { children: React.ReactNode
       {/* Main Content */}
       <div className={`${mainPadding} transition-all duration-300`}>
         {/* Top Navigation */}
-        <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
+        <header className="sticky top-0 z-40" style={{ background: '#1A1F2E', borderBottom: '1px solid #2A2F3E' }}>
           <div className="flex items-center justify-between px-4 sm:px-6 lg:px-8 h-16">
             {/* Left: Mobile menu + Search */}
             <div className="flex items-center gap-4">
               <button
                 onClick={() => setMobileOpen(true)}
-                className="lg:hidden text-gray-500 hover:text-gray-700"
+                className="lg:hidden"
+                style={{ color: '#8B92A5' }}
               >
                 <Menu className="w-6 h-6" />
               </button>
-              <div className="hidden sm:flex items-center bg-gray-100 rounded-lg px-3 py-2 w-64">
-                <Search className="w-4 h-4 text-gray-400 mr-2" />
+              <div className="hidden sm:flex items-center rounded-lg px-3 py-2 w-64" style={{ background: '#0F1117', border: '1px solid #2A2F3E' }}>
+                <Search className="w-4 h-4 mr-2 flex-shrink-0" style={{ color: '#8B92A5' }} />
                 <input
                   type="text"
                   placeholder="Search..."
-                  className="bg-transparent text-sm text-gray-700 placeholder-gray-400 outline-none w-full"
+                  className="bg-transparent text-sm outline-none w-full placeholder-gray-600"
+                  style={{ color: '#CBD5E1' }}
                 />
               </div>
             </div>
 
             {/* Right: Notifications + User */}
             <div className="flex items-center gap-3">
-              <button className="relative p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100 transition-colors">
+              <button className="relative p-2 rounded-lg transition-colors" style={{ color: '#8B92A5' }}>
                 <Bell className="w-5 h-5" />
-                <span className="absolute top-1.5 right-1.5 w-4 h-4 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                <span className="absolute top-1.5 right-1.5 w-4 h-4 text-white text-[10px] font-bold rounded-full flex items-center justify-center" style={{ background: '#ef4444' }}>
                   3
                 </span>
               </button>
-              <div className="flex items-center gap-3 pl-3 border-l border-gray-200">
+              <div className="flex items-center gap-3 pl-3" style={{ borderLeft: '1px solid #2A2F3E' }}>
                 <div className="text-right hidden sm:block">
-                  <p className="text-sm font-semibold text-gray-900">{user?.name || 'Teacher'}</p>
-                  <p className="text-xs text-gray-500">{user?.email || 'teacher@school.com'}</p>
+                  <p className="text-sm font-semibold text-white">{user?.name || 'Teacher'}</p>
+                  <p className="text-xs" style={{ color: '#8B92A5' }}>{user?.email || ''}</p>
                 </div>
-                <div className="w-9 h-9 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-semibold">
+                <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold text-white" style={{ background: '#00C9A7' }}>
                   {(user?.name || 'T').charAt(0).toUpperCase()}
                 </div>
               </div>
@@ -234,7 +242,7 @@ export function TeacherDashboardLayout({ children }: { children: React.ReactNode
         </header>
 
         {/* Page Content */}
-        <main className="p-4 sm:p-6 lg:p-8">
+        <main className="dark-portal p-4 sm:p-6 lg:p-8">
           {children}
         </main>
       </div>
@@ -242,7 +250,7 @@ export function TeacherDashboardLayout({ children }: { children: React.ReactNode
       {/* Mobile overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          className="fixed inset-0 bg-black/60 z-40 lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}

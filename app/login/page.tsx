@@ -58,113 +58,127 @@ export default function Login() {
 
   return (
     <>
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
-          <div className="text-center mb-8">
-            <div className="flex items-center justify-center gap-2 mb-4">
-              <GraduationCap className="w-10 h-10 text-blue-600" />
-              <span className="text-2xl font-semibold text-gray-900">AI Teacher Assistant</span>
+      <div
+        className="min-h-screen flex items-center justify-center p-4"
+        style={{ background: '#0F1117' }}
+      >
+        <div className="w-full max-w-md">
+          {/* Logo */}
+          <div className="flex items-center gap-2 mb-8">
+            <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: '#00C9A7' }}>
+              <GraduationCap className="w-5 h-5 text-white" />
             </div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome Back</h1>
-            <p className="text-gray-600">Sign in to your account</p>
+            <span className="text-white font-semibold text-lg">AI Teacher Assistant</span>
           </div>
 
-          {error && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
-              {error}
-            </div>
-          )}
+          <div className="rounded-2xl p-8" style={{ background: '#1A1F2E', border: '1px solid #2A2F3E' }}>
+            <h1 className="text-2xl font-bold text-white mb-1">Welcome Back</h1>
+            <p className="text-sm mb-8" style={{ color: '#8B92A5' }}>Sign in to your account</p>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                Email Address
-              </label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
-                placeholder="teacher@school.com"
-                required
-              />
-            </div>
+            {error && (
+              <div className="mb-5 p-3 rounded-lg text-sm" style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#f87171' }}>
+                {error}
+              </div>
+            )}
 
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                Password
-              </label>
-              <div className="relative">
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium mb-2" style={{ color: '#CBD5E1' }}>
+                  Email Address
+                </label>
                 <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-3 pr-12 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
-                  placeholder="••••••••"
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-4 py-3 rounded-lg text-white placeholder-gray-500 outline-none transition-colors"
+                  style={{ background: '#0F1117', border: '1px solid #2A2F3E' }}
+                  onFocus={(e) => e.target.style.borderColor = '#00C9A7'}
+                  onBlur={(e) => e.target.style.borderColor = '#2A2F3E'}
+                  placeholder="you@example.com"
                   required
                 />
+              </div>
+
+              <div>
+                <label htmlFor="password" className="block text-sm font-medium mb-2" style={{ color: '#CBD5E1' }}>
+                  Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full px-4 py-3 pr-12 rounded-lg text-white placeholder-gray-500 outline-none transition-colors"
+                    style={{ background: '#0F1117', border: '1px solid #2A2F3E' }}
+                    onFocus={(e) => e.target.style.borderColor = '#00C9A7'}
+                    onBlur={(e) => e.target.style.borderColor = '#2A2F3E'}
+                    placeholder="••••••••"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors"
+                    style={{ color: '#8B92A5' }}
+                  >
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" className="w-4 h-4 rounded accent-teal-400" />
+                  <span className="text-sm" style={{ color: '#8B92A5' }}>Remember me</span>
+                </label>
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                  onClick={() => setShowForgotPassword(true)}
+                  className="text-sm font-medium transition-opacity hover:opacity-80"
+                  style={{ color: '#00C9A7' }}
                 >
-                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  Forgot password?
                 </button>
               </div>
-            </div>
 
-            <div className="flex items-center justify-between">
-              <label className="flex items-center">
-                <input type="checkbox" className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
-                <span className="ml-2 text-sm text-gray-600">Remember me</span>
-              </label>
               <button
-                type="button"
-                onClick={() => setShowForgotPassword(true)}
-                className="text-sm text-blue-600 hover:text-blue-700"
+                type="submit"
+                disabled={loading}
+                className="w-full py-3 rounded-lg font-semibold text-white transition-opacity disabled:opacity-50"
+                style={{ background: '#00C9A7' }}
               >
-                Forgot password?
+                {loading ? 'Signing In...' : 'Sign In'}
               </button>
-            </div>
+            </form>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
-            >
-              {loading ? 'Signing In...' : 'Sign In'}
-            </button>
-          </form>
-
-          <div className="mt-6 text-center">
-            <p className="text-gray-600">
+            <p className="mt-6 text-center text-sm" style={{ color: '#8B92A5' }}>
               Don't have an account?{' '}
-              <Link href="/signup" className="text-blue-600 hover:text-blue-700 font-medium">
+              <Link href="/signup" className="font-medium hover:opacity-80 transition-opacity" style={{ color: '#00C9A7' }}>
                 Sign up
               </Link>
             </p>
-          </div>
 
-          <div className="mt-6">
-            <Link href="/" className="block text-center text-sm text-gray-500 hover:text-gray-700">
-              ← Back to home
-            </Link>
+            <div className="mt-4">
+              <Link href="/" className="block text-center text-sm hover:opacity-80 transition-opacity" style={{ color: '#8B92A5' }}>
+                ← Back to home
+              </Link>
+            </div>
           </div>
         </div>
       </div>
 
       {showForgotPassword && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Reset Password</h2>
-            <p className="text-gray-600 mb-6">
+        <div className="fixed inset-0 flex items-center justify-center p-4 z-50" style={{ background: 'rgba(0,0,0,0.7)' }}>
+          <div className="rounded-2xl p-8 w-full max-w-md" style={{ background: '#1A1F2E', border: '1px solid #2A2F3E' }}>
+            <h2 className="text-2xl font-bold text-white mb-2">Reset Password</h2>
+            <p className="text-sm mb-6" style={{ color: '#8B92A5' }}>
               Enter your email and we'll send you a reset link
             </p>
 
             <div className="mb-6">
-              <label htmlFor="forgotEmail" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="forgotEmail" className="block text-sm font-medium mb-2" style={{ color: '#CBD5E1' }}>
                 Email Address
               </label>
               <input
@@ -172,22 +186,27 @@ export default function Login() {
                 type="email"
                 value={forgotEmail}
                 onChange={(e) => setForgotEmail(e.target.value)}
-                className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600"
-                placeholder="teacher@school.com"
+                className="w-full px-4 py-3 rounded-lg text-white placeholder-gray-500 outline-none"
+                style={{ background: '#0F1117', border: '1px solid #2A2F3E' }}
+                onFocus={(e) => e.target.style.borderColor = '#00C9A7'}
+                onBlur={(e) => e.target.style.borderColor = '#2A2F3E'}
+                placeholder="you@example.com"
               />
             </div>
 
             <button
               onClick={handleForgotPassword}
               disabled={loading}
-              className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 mb-3"
+              className="w-full py-3 rounded-lg font-semibold text-white transition-opacity disabled:opacity-50 mb-3"
+              style={{ background: '#00C9A7' }}
             >
               {loading ? 'Sending...' : 'Send Reset Link'}
             </button>
 
             <button
               onClick={() => setShowForgotPassword(false)}
-              className="w-full bg-gray-100 text-gray-700 py-3 rounded-lg hover:bg-gray-200 transition-colors"
+              className="w-full py-3 rounded-lg font-semibold transition-colors"
+              style={{ background: '#0F1117', color: '#8B92A5', border: '1px solid #2A2F3E' }}
             >
               Cancel
             </button>

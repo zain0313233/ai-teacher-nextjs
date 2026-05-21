@@ -76,34 +76,42 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ background: '#0F1117' }}>
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
+          <div className="w-16 h-16 border-4 border-t-transparent rounded-full animate-spin mx-auto mb-4" style={{ borderColor: '#00C9A7', borderTopColor: 'transparent' }}></div>
+          <p style={{ color: '#8B92A5' }}>Loading...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ background: '#0F1117' }}>
       {/* Sidebar */}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200 transform transition-transform duration-200 ease-in-out lg:translate-x-0 ${
-        sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-      }`}>
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-200 ease-in-out lg:translate-x-0 ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+        style={{ background: '#1A1F2E', borderRight: '1px solid #2A2F3E' }}
+      >
         <div className="flex flex-col h-full">
-          <div className="flex items-center justify-between p-6 border-b border-gray-200">
-            <div className="flex items-center gap-2">
-              <GraduationCap className="w-8 h-8 text-blue-600" />
-              <span className="font-semibold text-gray-900">AI Teacher</span>
+          <div className="flex items-center justify-between p-5" style={{ borderBottom: '1px solid #2A2F3E' }}>
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: '#00C9A7' }}>
+                <GraduationCap className="w-4 h-4 text-white" />
+              </div>
+              <div>
+                <p className="font-semibold text-white text-sm leading-tight">AI Teacher</p>
+                <p className="text-[11px] leading-tight" style={{ color: '#00C9A7' }}>Student Portal</p>
+              </div>
             </div>
-            <button onClick={() => setSidebarOpen(false)} className="lg:hidden">
-              <X className="w-6 h-6 text-gray-500" />
+            <button onClick={() => setSidebarOpen(false)} className="lg:hidden" style={{ color: '#8B92A5' }}>
+              <X className="w-5 h-5" />
             </button>
           </div>
 
-          <nav className="flex-1 p-4">
-            <ul className="space-y-2">
+          <nav className="flex-1 p-3 overflow-y-auto">
+            <ul className="space-y-1">
               {menuItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = pathname === item.path;
@@ -112,14 +120,16 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                     <Link
                       href={item.path}
                       onClick={() => setSidebarOpen(false)}
-                      className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-                        isActive
-                          ? 'bg-blue-50 text-blue-600'
-                          : 'text-gray-700 hover:bg-gray-100'
-                      }`}
+                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150"
+                      style={isActive
+                        ? { background: '#00C9A7', color: '#fff' }
+                        : { color: '#8B92A5' }
+                      }
+                      onMouseEnter={(e) => { if (!isActive) (e.currentTarget as HTMLElement).style.background = '#232938'; }}
+                      onMouseLeave={(e) => { if (!isActive) (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
                     >
-                      <Icon className="w-5 h-5" />
-                      <span>{item.label}</span>
+                      <Icon className="w-5 h-5 flex-shrink-0" />
+                      <span className="text-sm font-medium">{item.label}</span>
                     </Link>
                   </li>
                 );
@@ -127,13 +137,16 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             </ul>
           </nav>
 
-          <div className="p-4 border-t border-gray-200">
+          <div className="p-3" style={{ borderTop: '1px solid #2A2F3E' }}>
             <button
               onClick={handleLogout}
-              className="flex items-center gap-3 px-4 py-3 w-full text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg transition-all duration-150"
+              style={{ color: '#8B92A5' }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'rgba(239,68,68,0.1)'; (e.currentTarget as HTMLElement).style.color = '#f87171'; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; (e.currentTarget as HTMLElement).style.color = '#8B92A5'; }}
             >
               <LogOut className="w-5 h-5" />
-              <span>Logout</span>
+              <span className="text-sm font-medium">Logout</span>
             </button>
           </div>
         </div>
@@ -142,29 +155,30 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <div className="lg:pl-64">
         {/* Top Navigation */}
-        <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
+        <header className="sticky top-0 z-40" style={{ background: '#1A1F2E', borderBottom: '1px solid #2A2F3E' }}>
           <div className="flex items-center justify-between px-4 sm:px-6 lg:px-8 h-16">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden text-gray-500 hover:text-gray-700"
+              className="lg:hidden"
+              style={{ color: '#8B92A5' }}
             >
               <Menu className="w-6 h-6" />
             </button>
 
             <div className="flex-1 lg:flex-none"></div>
 
-            <div className="flex items-center gap-4">
-              <button className="relative p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100">
+            <div className="flex items-center gap-3">
+              <button className="relative p-2 rounded-lg transition-colors" style={{ color: '#8B92A5' }}>
                 <Bell className="w-5 h-5" />
-                <span className="absolute top-1 right-1 w-2 h-2 bg-blue-600 rounded-full"></span>
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full" style={{ background: '#00C9A7' }}></span>
               </button>
-              <div className="flex items-center gap-3 pl-4 border-l border-gray-200">
-                <div className="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center">
-                  <User className="w-5 h-5" />
+              <div className="flex items-center gap-3 pl-3" style={{ borderLeft: '1px solid #2A2F3E' }}>
+                <div className="hidden sm:block text-right">
+                  <p className="text-sm font-medium text-white">{user?.name || 'Student'}</p>
+                  <p className="text-xs" style={{ color: '#8B92A5' }}>{user?.email || ''}</p>
                 </div>
-                <div className="hidden sm:block">
-                  <p className="text-sm font-medium text-gray-900">{user?.name || 'User'}</p>
-                  <p className="text-xs text-gray-500">{user?.role || 'Teacher'}</p>
+                <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold text-white" style={{ background: '#00C9A7' }}>
+                  {(user?.name || 'S').charAt(0).toUpperCase()}
                 </div>
               </div>
             </div>
@@ -172,7 +186,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Page Content */}
-        <main className="p-4 sm:p-6 lg:p-8">
+        <main className="dark-portal p-4 sm:p-6 lg:p-8">
           {children}
         </main>
       </div>
@@ -180,9 +194,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       {/* Overlay for mobile */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+          className="fixed inset-0 bg-black/60 z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
-        ></div>
+        />
       )}
     </div>
   );
