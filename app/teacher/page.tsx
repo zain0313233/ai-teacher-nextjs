@@ -102,10 +102,10 @@ export default function TeacherDashboard() {
   })();
 
   const contentDistribution = [
-    { name: 'Documents', value: stats.totalDocuments, color: '#3B82F6' },
-    { name: 'Past Papers', value: stats.totalPastPapers, color: '#8B5CF6' },
-    { name: 'Patterns', value: stats.totalPatterns, color: '#10B981' },
-    { name: 'Exams', value: stats.totalExams, color: '#F59E0B' },
+    { name: 'Documents', value: stats.totalDocuments, color: '#60a5fa' },
+    { name: 'Past Papers', value: stats.totalPastPapers, color: '#a78bfa' },
+    { name: 'Patterns', value: stats.totalPatterns, color: '#00C9A7' },
+    { name: 'Exams', value: stats.totalExams, color: '#fbbf24' },
   ];
 
   const hasContentData = contentDistribution.some(d => d.value > 0);
@@ -118,7 +118,7 @@ export default function TeacherDashboard() {
       icon: FileText,
       iconBg: 'bg-blue-500',
       badge: stats.totalDocuments > 0 ? `${stats.totalDocuments} files` : null,
-      badgeColor: 'text-blue-600 bg-blue-50',
+      badgeColor: 'text-blue-400 bg-blue-900/30',
       link: '/teacher/documents',
     },
     {
@@ -128,7 +128,7 @@ export default function TeacherDashboard() {
       icon: FileStack,
       iconBg: 'bg-purple-500',
       badge: stats.totalPastPapers > 0 ? 'Analyzed' : null,
-      badgeColor: 'text-purple-600 bg-purple-50',
+      badgeColor: 'text-purple-400 bg-purple-900/30',
       link: '/teacher/past-papers',
     },
     {
@@ -138,7 +138,7 @@ export default function TeacherDashboard() {
       icon: TrendingUp,
       iconBg: 'bg-emerald-500',
       badge: 'Active',
-      badgeColor: 'text-emerald-600 bg-emerald-50',
+      badgeColor: 'text-emerald-400 bg-emerald-900/30',
       link: '/teacher/patterns',
     },
     {
@@ -148,7 +148,7 @@ export default function TeacherDashboard() {
       icon: CheckCircle2,
       iconBg: 'bg-amber-500',
       badge: 'Success',
-      badgeColor: 'text-amber-600 bg-amber-50',
+      badgeColor: 'text-amber-400 bg-amber-900/30',
       link: '/teacher/history',
     },
   ];
@@ -157,8 +157,8 @@ export default function TeacherDashboard() {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading dashboard...</p>
+          <div className="w-16 h-16 border-4 border-t-transparent rounded-full animate-spin mx-auto mb-4" style={{ borderColor: '#00C9A7', borderTopColor: 'transparent' }}></div>
+          <p className="text-gray-500">Loading dashboard...</p>
         </div>
       </div>
     );
@@ -228,18 +228,20 @@ export default function TeacherDashboard() {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={activityData} barGap={4}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#9CA3AF' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 12, fill: '#9CA3AF' }} axisLine={false} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#2A2F3E" />
+                <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#8B92A5' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 12, fill: '#8B92A5' }} axisLine={false} tickLine={false} />
                 <Tooltip
                   contentStyle={{
                     borderRadius: '8px',
-                    border: '1px solid #E5E7EB',
-                    boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)',
+                    border: '1px solid #2A2F3E',
+                    background: '#1A1F2E',
+                    color: '#e2e8f0',
+                    boxShadow: '0 4px 6px -1px rgba(0,0,0,0.4)',
                   }}
                 />
-                <Bar dataKey="exams" fill="#3B82F6" radius={[4, 4, 0, 0]} name="Exams" />
-                <Bar dataKey="documents" fill="#8B5CF6" radius={[4, 4, 0, 0]} name="Documents" />
+                <Bar dataKey="exams" fill="#60a5fa" radius={[4, 4, 0, 0]} name="Exams" />
+                <Bar dataKey="documents" fill="#a78bfa" radius={[4, 4, 0, 0]} name="Documents" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -276,8 +278,10 @@ export default function TeacherDashboard() {
                   <Tooltip
                     contentStyle={{
                       borderRadius: '8px',
-                      border: '1px solid #E5E7EB',
-                      boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)',
+                      border: '1px solid #2A2F3E',
+                      background: '#1A1F2E',
+                      color: '#e2e8f0',
+                      boxShadow: '0 4px 6px -1px rgba(0,0,0,0.4)',
                     }}
                   />
                   <Legend
@@ -285,7 +289,7 @@ export default function TeacherDashboard() {
                     iconType="circle"
                     iconSize={8}
                     formatter={(value: string) => (
-                      <span className="text-sm text-gray-600">{value}</span>
+                      <span style={{ color: '#8B92A5', fontSize: '12px' }}>{value}</span>
                     )}
                   />
                 </PieChart>
