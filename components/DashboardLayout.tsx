@@ -15,7 +15,8 @@ import {
   Menu,
   X,
   Layout,
-  FileStack
+  FileStack,
+  MessageSquare
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
@@ -56,6 +57,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     { path: '/dashboard/documents', label: 'Documents', icon: FileText },
     { path: '/dashboard/past-papers', label: 'Past Papers', icon: FileStack },
     { path: '/dashboard/patterns', label: 'Paper Patterns', icon: Layout },
+    { path: '/dashboard/ustaad',   label: 'Ustaad AI',    icon: MessageSquare },
     { path: '/dashboard/generate', label: 'Generate Exam', icon: Sparkles },
     { path: '/dashboard/history', label: 'Exam History', icon: History },
     { path: '/dashboard/settings', label: 'Settings', icon: Settings },

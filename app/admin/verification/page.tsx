@@ -162,7 +162,7 @@ export default function ContentVerification() {
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-3">
-                      <FileText className="w-5 h-5 text-purple-600" />
+                      <FileText className="w-5 h-5 text-admin-600" />
                       <h3 className="font-semibold text-gray-900">{doc.fileName}</h3>
                       <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-medium">
                         Pending
@@ -277,7 +277,7 @@ export default function ContentVerification() {
                     href={selectedDoc.fileUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-purple-600 hover:text-purple-700 underline"
+                    className="text-admin-600 hover:text-admin-700 underline"
                   >
                     Open PDF in new tab
                   </a>

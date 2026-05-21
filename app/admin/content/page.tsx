@@ -79,7 +79,7 @@ export default function AdminContentUpload() {
   ];
 
   const CHAPTER_COLORS = [
-    'border-purple-300 bg-purple-50',
+    'border-admin-300 bg-admin-50',
     'border-blue-300 bg-blue-50',
     'border-indigo-300 bg-indigo-50',
     'border-violet-300 bg-violet-50',
@@ -279,7 +279,7 @@ export default function AdminContentUpload() {
   const StatusIcon = ({ status }: { status: UploadStatus }) => {
     if (status === 'pending')   return <div className="w-5 h-5 rounded-full border-2 border-gray-300 bg-white" />;
     if (status === 'splitting') return <Scissors className="w-5 h-5 text-blue-500 animate-pulse" />;
-    if (status === 'uploading') return <Loader className="w-5 h-5 text-purple-500 animate-spin" />;
+    if (status === 'uploading') return <Loader className="w-5 h-5 text-admin-500 animate-spin" />;
     if (status === 'done')      return <CheckCircle className="w-5 h-5 text-green-500" />;
     return <AlertCircle className="w-5 h-5 text-red-500" />;
   };
@@ -288,7 +288,7 @@ export default function AdminContentUpload() {
     pending: 'Waiting', splitting: 'Splitting…', uploading: 'Uploading…', done: 'Done ✓', error: 'Failed',
   };
   const statusColor: Record<UploadStatus, string> = {
-    pending: 'text-gray-400', splitting: 'text-blue-600', uploading: 'text-purple-600',
+    pending: 'text-gray-400', splitting: 'text-blue-600', uploading: 'text-admin-600',
     done: 'text-green-600', error: 'text-red-600',
   };
 
@@ -334,10 +334,10 @@ export default function AdminContentUpload() {
                 ].map(({ val, label, icon: Icon }) => (
                   <button key={val} type="button" onClick={() => setUploadType(val)}
                     className={`p-4 border-2 rounded-xl transition-all flex flex-col items-center gap-2 ${
-                      uploadType === val ? 'border-purple-600 bg-purple-50' : 'border-gray-200 hover:border-gray-300'
+                      uploadType === val ? 'border-admin-600 bg-admin-50' : 'border-gray-200 hover:border-gray-300'
                     }`}>
-                    <Icon className={`w-7 h-7 ${uploadType === val ? 'text-purple-600' : 'text-gray-400'}`} />
-                    <span className={`font-semibold text-sm ${uploadType === val ? 'text-purple-700' : 'text-gray-600'}`}>{label}</span>
+                    <Icon className={`w-7 h-7 ${uploadType === val ? 'text-admin-600' : 'text-gray-400'}`} />
+                    <span className={`font-semibold text-sm ${uploadType === val ? 'text-admin-700' : 'text-gray-600'}`}>{label}</span>
                   </button>
                 ))}
               </div>
@@ -357,31 +357,31 @@ export default function AdminContentUpload() {
                       onClick={() => setFormData({ ...formData, uploadMode: mode.val, chapterNumber: '', chapterName: '' })}
                       className={`p-3 border-2 rounded-xl transition-all text-left ${
                         formData.uploadMode === mode.val
-                          ? 'border-purple-600 bg-purple-50'
+                          ? 'border-admin-600 bg-admin-50'
                           : 'border-gray-200 hover:border-gray-300'
                       }`}>
                       <div className="text-lg mb-1">{mode.icon}</div>
-                      <div className={`font-semibold text-sm ${formData.uploadMode === mode.val ? 'text-purple-700' : 'text-gray-700'}`}>{mode.label}</div>
-                      <div className={`text-xs mt-0.5 ${formData.uploadMode === mode.val ? 'text-purple-500' : 'text-gray-400'}`}>{mode.desc}</div>
+                      <div className={`font-semibold text-sm ${formData.uploadMode === mode.val ? 'text-admin-700' : 'text-gray-700'}`}>{mode.label}</div>
+                      <div className={`text-xs mt-0.5 ${formData.uploadMode === mode.val ? 'text-admin-500' : 'text-gray-400'}`}>{mode.desc}</div>
                     </button>
                   ))}
                 </div>
 
                 {/* Single chapter extra fields */}
                 {formData.uploadMode === 'chapter' && (
-                  <div className="grid grid-cols-2 gap-4 mt-4 p-4 bg-purple-50 rounded-xl border border-purple-200">
+                  <div className="grid grid-cols-2 gap-4 mt-4 p-4 bg-admin-50 rounded-xl border border-admin-200">
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 mb-1.5">Chapter Number *</label>
                       <input type="number" value={formData.chapterNumber}
                         onChange={e => setFormData({ ...formData, chapterNumber: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-admin-500 focus:border-transparent"
                         placeholder="e.g., 3" min="1" />
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-gray-600 mb-1.5">Chapter Name</label>
                       <input type="text" value={formData.chapterName}
                         onChange={e => setFormData({ ...formData, chapterName: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-admin-500 focus:border-transparent"
                         placeholder="e.g., Force and Motion" />
                     </div>
                   </div>
@@ -399,9 +399,9 @@ export default function AdminContentUpload() {
 
                 {/* Multiple chapters info */}
                 {formData.uploadMode === 'manual' && (
-                  <div className="mt-4 p-4 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-xl border border-purple-200 flex items-start gap-3">
-                    <Scissors className="w-5 h-5 text-purple-500 flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-purple-800">
+                  <div className="mt-4 p-4 bg-gradient-to-r from-admin-50 to-indigo-50 rounded-xl border border-admin-200 flex items-start gap-3">
+                    <Scissors className="w-5 h-5 text-admin-500 flex-shrink-0 mt-0.5" />
+                    <p className="text-sm text-admin-800">
                       Upload the full book PDF, define page ranges per chapter below, then click <strong>Split & Upload</strong>.
                       Each chapter will be split in your browser and uploaded as a separate, perfectly indexed document.
                     </p>
@@ -414,15 +414,15 @@ export default function AdminContentUpload() {
             <div className="mb-6">
               <label className="block text-sm font-semibold text-gray-700 mb-2">Upload File</label>
               <div className={`border-2 border-dashed rounded-xl p-8 text-center transition-all ${
-                file ? 'border-purple-400 bg-purple-50/50' : 'border-gray-300 hover:border-purple-400 hover:bg-purple-50/30'
+                file ? 'border-admin-400 bg-admin-50/50' : 'border-gray-300 hover:border-admin-400 hover:bg-admin-50/30'
               }`}>
                 <input id="file-upload" type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={handleFileChange} className="hidden" />
                 <label htmlFor="file-upload" className="cursor-pointer block">
                   {file ? (
                     <div>
-                      <FileText className="w-10 h-10 text-purple-500 mx-auto mb-3" />
+                      <FileText className="w-10 h-10 text-admin-500 mx-auto mb-3" />
                       <div className="flex items-center justify-center gap-2 mb-1">
-                        <span className="text-purple-700 font-semibold text-sm">{file.name}</span>
+                        <span className="text-admin-700 font-semibold text-sm">{file.name}</span>
                         <button type="button"
                           onClick={e => { e.preventDefault(); setFile(null); setPdfTotalPages(0); setSplitProgress([]); setAllDone(false); }}
                           className="text-red-400 hover:text-red-600 ml-1">
@@ -431,7 +431,7 @@ export default function AdminContentUpload() {
                       </div>
                       <p className="text-xs text-gray-500">{(file.size / 1024 / 1024).toFixed(1)} MB</p>
                       {pdfTotalPages > 0 && (
-                        <span className="mt-2 inline-flex items-center gap-1.5 bg-purple-100 text-purple-700 text-xs font-semibold px-3 py-1 rounded-full">
+                        <span className="mt-2 inline-flex items-center gap-1.5 bg-admin-100 text-admin-700 text-xs font-semibold px-3 py-1 rounded-full">
                           <BookOpen className="w-3.5 h-3.5" />
                           {pdfTotalPages} pages detected
                         </span>
@@ -455,7 +455,7 @@ export default function AdminContentUpload() {
                   <label className="block text-xs font-semibold text-gray-600 mb-1.5">Education System</label>
                   <select value={formData.educationSystem}
                     onChange={e => setFormData({ ...formData, educationSystem: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-admin-500 focus:border-transparent">
                     {educationSystems.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
                   </select>
                 </div>
@@ -463,7 +463,7 @@ export default function AdminContentUpload() {
                   <label className="block text-xs font-semibold text-gray-600 mb-1.5">Level</label>
                   <select value={formData.level}
                     onChange={e => setFormData({ ...formData, level: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-admin-500 focus:border-transparent">
                     {levels.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
                   </select>
                 </div>
@@ -473,14 +473,14 @@ export default function AdminContentUpload() {
                   <label className="block text-xs font-semibold text-gray-600 mb-1.5">Class</label>
                   <input type="text" value={formData.class}
                     onChange={e => setFormData({ ...formData, class: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-admin-500 focus:border-transparent"
                     placeholder="e.g., 10, 12" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 mb-1.5">Subject</label>
                   <select value={formData.subject}
                     onChange={e => setFormData({ ...formData, subject: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-admin-500 focus:border-transparent">
                     {subjects.map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </div>
@@ -490,7 +490,7 @@ export default function AdminContentUpload() {
                   <label className="block text-xs font-semibold text-gray-600 mb-1.5">Year</label>
                   <input type="number" value={formData.year}
                     onChange={e => setFormData({ ...formData, year: parseInt(e.target.value) })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-admin-500 focus:border-transparent"
                     min="2000" max={new Date().getFullYear()} />
                 </div>
               )}
@@ -498,7 +498,7 @@ export default function AdminContentUpload() {
                 <label className="block text-xs font-semibold text-gray-600 mb-1.5">Language</label>
                 <select value={formData.language}
                   onChange={e => setFormData({ ...formData, language: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-admin-500 focus:border-transparent">
                   <option value="english">English</option>
                   <option value="urdu">Urdu</option>
                   <option value="mixed">Mixed (English + Urdu)</option>
@@ -510,7 +510,7 @@ export default function AdminContentUpload() {
             {formData.uploadMode !== 'manual' && (
               <button type="button" onClick={handleSubmit} disabled={!file || uploading}
                 className="mt-6 w-full py-3 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-all shadow-md
-                  bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700
+                  bg-gradient-to-r from-admin-600 to-indigo-600 hover:from-admin-700 hover:to-indigo-700
                   disabled:opacity-50 disabled:cursor-not-allowed">
                 {uploading
                   ? <><Loader className="w-5 h-5 animate-spin" /> Uploading…</>
@@ -526,7 +526,7 @@ export default function AdminContentUpload() {
               {/* Splitter header */}
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center shadow-md">
+                  <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-admin-500 to-indigo-600 flex items-center justify-center shadow-md">
                     <Scissors className="w-5 h-5 text-white" />
                   </div>
                   <div>
@@ -539,7 +539,7 @@ export default function AdminContentUpload() {
                   </div>
                 </div>
                 <button type="button" onClick={addChapterRange} disabled={isSplitting}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-purple-100 text-purple-700 rounded-xl hover:bg-purple-200 transition-colors text-sm font-semibold disabled:opacity-40">
+                  className="flex items-center gap-1.5 px-4 py-2 bg-admin-100 text-admin-700 rounded-xl hover:bg-admin-200 transition-colors text-sm font-semibold disabled:opacity-40">
                   <Plus className="w-4 h-4" /> Add Chapter
                 </button>
               </div>
@@ -554,7 +554,7 @@ export default function AdminContentUpload() {
                     <button
                       type="button"
                       onClick={() => setShowStrip(s => !s)}
-                      className="text-xs text-purple-600 hover:text-purple-800 font-medium"
+                      className="text-xs text-admin-600 hover:text-admin-800 font-medium"
                     >
                       {showStrip ? 'Hide preview' : 'Show preview'}
                     </button>
@@ -576,7 +576,7 @@ export default function AdminContentUpload() {
                         <div key={r.id}
                           style={{ width: `${Math.min(((r.toPage - r.fromPage + 1) / pdfTotalPages) * 100, 100)}%` }}
                           className={`h-full ${[
-                            'bg-purple-400','bg-blue-400','bg-indigo-400','bg-violet-400',
+                            'bg-admin-400','bg-blue-400','bg-indigo-400','bg-violet-400',
                             'bg-fuchsia-400','bg-pink-400','bg-cyan-400','bg-teal-400',
                           ][idx % 8]}`}
                           title={`Ch${r.chapterNumber}`}
@@ -610,7 +610,7 @@ export default function AdminContentUpload() {
                             onChange={e => updateRange(range.id, 'chapterName', e.target.value)}
                             disabled={isSplitting}
                             placeholder={`Chapter ${range.chapterNumber} name…`}
-                            className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-sm font-medium focus:ring-2 focus:ring-purple-400 focus:border-transparent disabled:opacity-60 shadow-sm" />
+                            className="w-full px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-sm font-medium focus:ring-2 focus:ring-admin-400 focus:border-transparent disabled:opacity-60 shadow-sm" />
                         </div>
 
                         {/* Page range */}
@@ -619,12 +619,12 @@ export default function AdminContentUpload() {
                           <input type="number" value={range.fromPage}
                             onChange={e => updateRange(range.id, 'fromPage', Math.max(1, parseInt(e.target.value) || 1))}
                             disabled={isSplitting} min={1} max={pdfTotalPages || 9999}
-                            className="w-16 px-2 py-1.5 bg-white border border-gray-200 rounded-lg text-sm text-center focus:ring-2 focus:ring-purple-400 shadow-sm disabled:opacity-60" />
+                            className="w-16 px-2 py-1.5 bg-white border border-gray-200 rounded-lg text-sm text-center focus:ring-2 focus:ring-admin-400 shadow-sm disabled:opacity-60" />
                           <ChevronRight className="w-4 h-4 text-gray-400 flex-shrink-0" />
                           <input type="number" value={range.toPage}
                             onChange={e => updateRange(range.id, 'toPage', Math.max(range.fromPage, parseInt(e.target.value) || 1))}
                             disabled={isSplitting} min={range.fromPage} max={pdfTotalPages || 9999}
-                            className="w-16 px-2 py-1.5 bg-white border border-gray-200 rounded-lg text-sm text-center focus:ring-2 focus:ring-purple-400 shadow-sm disabled:opacity-60" />
+                            className="w-16 px-2 py-1.5 bg-white border border-gray-200 rounded-lg text-sm text-center focus:ring-2 focus:ring-admin-400 shadow-sm disabled:opacity-60" />
                           <span className="text-xs text-gray-400 w-14 text-center">
                             {range.toPage - range.fromPage + 1} pgs
                           </span>
@@ -636,7 +636,7 @@ export default function AdminContentUpload() {
                           <input type="number" value={range.chapterNumber}
                             onChange={e => updateRange(range.id, 'chapterNumber', parseInt(e.target.value) || 1)}
                             disabled={isSplitting} min={1}
-                            className="w-14 px-2 py-1.5 bg-white border border-gray-200 rounded-lg text-sm text-center focus:ring-2 focus:ring-purple-400 shadow-sm disabled:opacity-60" />
+                            className="w-14 px-2 py-1.5 bg-white border border-gray-200 rounded-lg text-sm text-center focus:ring-2 focus:ring-admin-400 shadow-sm disabled:opacity-60" />
                         </div>
 
                         {/* Set page buttons (only when strip is visible and not uploading) */}
@@ -653,7 +653,7 @@ export default function AdminContentUpload() {
                               className={`px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-colors ${
                                 selectMode?.chapterId === range.id && selectMode.setting === 'from'
                                   ? 'bg-amber-400 text-white'
-                                  : 'bg-white border border-gray-200 text-gray-500 hover:border-purple-400 hover:text-purple-600'
+                                  : 'bg-white border border-gray-200 text-gray-500 hover:border-admin-400 hover:text-admin-600'
                               }`}
                             >
                               <Crosshair className="w-3 h-3" /> S
@@ -669,7 +669,7 @@ export default function AdminContentUpload() {
                               className={`px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-colors ${
                                 selectMode?.chapterId === range.id && selectMode.setting === 'to'
                                   ? 'bg-amber-400 text-white'
-                                  : 'bg-white border border-gray-200 text-gray-500 hover:border-purple-400 hover:text-purple-600'
+                                  : 'bg-white border border-gray-200 text-gray-500 hover:border-admin-400 hover:text-admin-600'
                               }`}
                             >
                               <Crosshair className="w-3 h-3" /> E
@@ -724,8 +724,8 @@ export default function AdminContentUpload() {
               <button type="button" onClick={handleSplitUpload}
                 disabled={!file || isSplitting || chapterRanges.some(r => !r.chapterName.trim())}
                 className="w-full py-3.5 rounded-xl font-bold text-white flex items-center justify-center gap-2.5 transition-all shadow-lg
-                  bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600
-                  hover:from-purple-700 hover:via-indigo-700 hover:to-blue-700
+                  bg-gradient-to-r from-admin-600 via-indigo-600 to-blue-600
+                  hover:from-admin-700 hover:via-indigo-700 hover:to-blue-700
                   disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.99]">
                 {isSplitting
                   ? <><Loader className="w-5 h-5 animate-spin" /> Processing chapters…</>
@@ -748,10 +748,10 @@ export default function AdminContentUpload() {
 
         {/* ───── Right: Sidebar ───── */}
         <div className="lg:col-span-1">
-          <div className="bg-gradient-to-br from-purple-50 to-indigo-50 border border-purple-200 rounded-2xl p-6 sticky top-24 space-y-5">
+          <div className="bg-gradient-to-br from-admin-50 to-indigo-50 border border-admin-200 rounded-2xl p-6 sticky top-24 space-y-5">
             <div>
-              <h3 className="font-bold text-purple-900 mb-3">Official Content Guidelines</h3>
-              <ul className="space-y-2.5 text-sm text-purple-800">
+              <h3 className="font-bold text-admin-900 mb-3">Official Content Guidelines</h3>
+              <ul className="space-y-2.5 text-sm text-admin-800">
                 {[
                   'Content will be marked as Official & Verified',
                   'Ensure content is from official sources (PCTB, FBISE, etc.)',
@@ -760,25 +760,25 @@ export default function AdminContentUpload() {
                   'All users will have read-only access to official content',
                 ].map((item, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 text-purple-500 flex-shrink-0 mt-0.5" />
+                    <CheckCircle className="w-4 h-4 text-admin-500 flex-shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="pt-4 border-t border-purple-200">
-              <h4 className="font-semibold text-purple-900 mb-2">Supported Formats</h4>
+            <div className="pt-4 border-t border-admin-200">
+              <h4 className="font-semibold text-admin-900 mb-2">Supported Formats</h4>
               <div className="flex gap-2 flex-wrap">
                 {['PDF', 'JPG', 'PNG'].map(f => (
-                  <span key={f} className="px-3 py-1 bg-white text-purple-700 rounded-full text-xs font-bold border border-purple-200">{f}</span>
+                  <span key={f} className="px-3 py-1 bg-white text-admin-700 rounded-full text-xs font-bold border border-admin-200">{f}</span>
                 ))}
               </div>
             </div>
 
             {formData.uploadMode === 'manual' && (
-              <div className="pt-4 border-t border-purple-200">
-                <h4 className="font-semibold text-purple-900 mb-3">How Split Upload Works</h4>
+              <div className="pt-4 border-t border-admin-200">
+                <h4 className="font-semibold text-admin-900 mb-3">How Split Upload Works</h4>
                 <ol className="space-y-2.5">
                   {[
                     'Upload the full book PDF',
@@ -788,8 +788,8 @@ export default function AdminContentUpload() {
                     'Each chapter uploads as a separate, perfectly indexed document',
                     'Each document is processed and vectorized independently',
                   ].map((step, i) => (
-                    <li key={i} className="flex items-start gap-2.5 text-xs text-purple-800">
-                      <span className="flex-shrink-0 w-5 h-5 rounded-full bg-purple-200 text-purple-700 font-bold text-xs flex items-center justify-center mt-0.5">
+                    <li key={i} className="flex items-start gap-2.5 text-xs text-admin-800">
+                      <span className="flex-shrink-0 w-5 h-5 rounded-full bg-admin-200 text-admin-700 font-bold text-xs flex items-center justify-center mt-0.5">
                         {i + 1}
                       </span>
                       <span>{step}</span>

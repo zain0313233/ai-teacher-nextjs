@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import colors from 'tailwindcss/colors';
 
 const config: Config = {
   darkMode: "class",
@@ -10,6 +11,11 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // ─── ADMIN PANEL THEME ─────────────────────────────────────────────────
+        // Change ONLY this one line to recolor the entire admin panel.
+        // e.g.  colors.emerald | colors.teal | colors.indigo | colors.violet
+        admin: colors.emerald,
+        // ───────────────────────────────────────────────────────────────────────
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {

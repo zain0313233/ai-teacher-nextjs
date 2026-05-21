@@ -283,11 +283,29 @@ class ApiClient {
     });
   }
 
+  // Admin content management
+  async getAdminContent(params?: { subject?: string; documentType?: string; search?: string }) {
+    const qs = new URLSearchParams();
+    if (params?.subject) qs.set('subject', params.subject);
+    if (params?.documentType) qs.set('documentType', params.documentType);
+    if (params?.search) qs.set('search', params.search);
+    const query = qs.toString() ? `?${qs.toString()}` : '';
+    return this.request<ApiResponse>(`/admin/content${query}`);
+  }
+
+  async deleteAdminContent(id: string) {
+    return this.request<ApiResponse>(`/admin/content/${id}`, { method: 'DELETE' });
+  }
+
   // AI Exam Assistant endpoints
   async chatWithAssistant(message: string, context?: {
     subject?: string;
     class?: string;
     examType?: string;
+    board?: string;
+    level?: string;
+    group?: string;
+    year?: number;
   }) {
     return this.request<ApiResponse>('/exam-assistant/chat', {
       method: 'POST',

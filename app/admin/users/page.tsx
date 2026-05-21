@@ -88,7 +88,7 @@ export default function ManageUsers() {
   const getRoleIcon = (role: string) => {
     switch (role) {
       case 'ADMIN':
-        return <Shield className="w-5 h-5 text-purple-600" />;
+        return <Shield className="w-5 h-5 text-admin-600" />;
       case 'TEACHER':
         return <GraduationCap className="w-5 h-5 text-blue-600" />;
       default:
@@ -98,7 +98,7 @@ export default function ManageUsers() {
 
   const getRoleBadge = (role: string) => {
     const colors = {
-      ADMIN: 'bg-purple-100 text-purple-700',
+      ADMIN: 'bg-admin-100 text-admin-700',
       TEACHER: 'bg-blue-100 text-blue-700',
       USER: 'bg-green-100 text-green-700',
     };
@@ -128,7 +128,7 @@ export default function ManageUsers() {
       label: 'Admins',
       value: users.filter(u => u.role === 'ADMIN').length,
       icon: Shield,
-      color: 'bg-purple-500',
+      color: 'bg-admin-500',
     },
   ];
 
@@ -167,7 +167,7 @@ export default function ManageUsers() {
               placeholder="Search by name or email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-admin-600 focus:border-transparent"
             />
           </div>
           <div className="relative">
@@ -175,7 +175,7 @@ export default function ManageUsers() {
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-admin-600 focus:border-transparent"
             >
               <option value="">All Roles</option>
               <option value="USER">Students</option>
@@ -230,7 +230,7 @@ export default function ManageUsers() {
                   <tr key={user.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center text-white font-medium">
+                        <div className="w-10 h-10 bg-gradient-to-br from-admin-600 to-admin-800 rounded-full flex items-center justify-center text-white font-medium">
                           {user.name.charAt(0).toUpperCase()}
                         </div>
                         <div>
@@ -269,7 +269,7 @@ export default function ManageUsers() {
                     <td className="px-6 py-4">
                       <button
                         onClick={() => handleEditRole(user)}
-                        className="text-purple-600 hover:text-purple-700 mr-3"
+                        className="text-admin-600 hover:text-admin-700 mr-3"
                       >
                         <Edit className="w-5 h-5" />
                       </button>
@@ -296,7 +296,7 @@ export default function ManageUsers() {
               <select
                 value={newRole}
                 onChange={(e) => setNewRole(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-admin-600 focus:border-transparent"
               >
                 <option value="USER">Student (USER)</option>
                 <option value="TEACHER">Teacher</option>
@@ -306,7 +306,7 @@ export default function ManageUsers() {
             <div className="flex gap-3">
               <button
                 onClick={handleUpdateRole}
-                className="flex-1 bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700"
+                className="flex-1 bg-admin-600 text-white py-2 rounded-lg hover:bg-admin-700"
               >
                 Update Role
               </button>
