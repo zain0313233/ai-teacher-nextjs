@@ -25,6 +25,9 @@ export default function ManageUsers() {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [newRole, setNewRole] = useState('');
+  const [userToDelete, setUserToDelete] = useState<User | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     fetchUsers();
@@ -37,7 +40,8 @@ export default function ManageUsers() {
       if (roleFilter) params.append('role', roleFilter);
       if (searchQuery) params.append('search', searchQuery);
 
-      const response = await fetch(`http://localhost:3001/api/admin/users?${params}`, {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/admin/users?${params}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
@@ -58,12 +62,44 @@ export default function ManageUsers() {
     setShowEditModal(true);
   };
 
+  const handleDeleteClick = (user: User) => {
+    setUserToDelete(user);
+    setShowDeleteModal(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!userToDelete) return;
+    setDeleting(true);
+    try {
+      const token = localStorage.getItem('accessToken');
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/admin/users/${userToDelete.id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (response.ok) {
+        setShowDeleteModal(false);
+        setUserToDelete(null);
+        fetchUsers();
+      } else {
+        alert(data.message || 'Failed to delete user');
+      }
+    } catch (error) {
+      console.error('Error deleting user:', error);
+      alert('Failed to delete user');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   const handleUpdateRole = async () => {
     if (!selectedUser) return;
 
     try {
       const token = localStorage.getItem('accessToken');
-      const response = await fetch(`http://localhost:3001/api/admin/users/${selectedUser.id}/role`, {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/admin/users/${selectedUser.id}/role`, {
         method: 'PATCH',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -86,7 +122,7 @@ export default function ManageUsers() {
   const getRoleIcon = (role: string) => {
     switch (role) {
       case 'ADMIN':
-        return <Shield className="w-5 h-5 text-purple-600" />;
+        return <Shield className="w-5 h-5 text-admin-600" />;
       case 'TEACHER':
         return <GraduationCap className="w-5 h-5 text-blue-600" />;
       default:
@@ -96,7 +132,7 @@ export default function ManageUsers() {
 
   const getRoleBadge = (role: string) => {
     const colors = {
-      ADMIN: 'bg-purple-100 text-purple-700',
+      ADMIN: 'bg-admin-100 text-admin-700',
       TEACHER: 'bg-blue-100 text-blue-700',
       USER: 'bg-green-100 text-green-700',
     };
@@ -126,7 +162,7 @@ export default function ManageUsers() {
       label: 'Admins',
       value: users.filter(u => u.role === 'ADMIN').length,
       icon: Shield,
-      color: 'bg-purple-500',
+      color: 'bg-admin-500',
     },
   ];
 
@@ -165,7 +201,7 @@ export default function ManageUsers() {
               placeholder="Search by name or email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-admin-600 focus:border-transparent"
             />
           </div>
           <div className="relative">
@@ -173,7 +209,7 @@ export default function ManageUsers() {
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-admin-600 focus:border-transparent"
             >
               <option value="">All Roles</option>
               <option value="USER">Students</option>
@@ -228,7 +264,7 @@ export default function ManageUsers() {
                   <tr key={user.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center text-white font-medium">
+                        <div className="w-10 h-10 bg-gradient-to-br from-admin-600 to-admin-800 rounded-full flex items-center justify-center text-white font-medium">
                           {user.name.charAt(0).toUpperCase()}
                         </div>
                         <div>
@@ -265,12 +301,24 @@ export default function ManageUsers() {
                       )}
                     </td>
                     <td className="px-6 py-4">
-                      <button
-                        onClick={() => handleEditRole(user)}
-                        className="text-purple-600 hover:text-purple-700 mr-3"
-                      >
-                        <Edit className="w-5 h-5" />
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => handleEditRole(user)}
+                          className="text-admin-600 hover:text-admin-700 p-1 rounded hover:bg-admin-50"
+                          title="Edit role"
+                        >
+                          <Edit className="w-4 h-4" />
+                        </button>
+                        {user.role !== 'ADMIN' && (
+                          <button
+                            onClick={() => handleDeleteClick(user)}
+                            className="text-red-500 hover:text-red-700 p-1 rounded hover:bg-red-50"
+                            title="Delete user"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -279,6 +327,42 @@ export default function ManageUsers() {
           </table>
         </div>
       </div>
+
+      {/* Delete Confirm Modal */}
+      {showDeleteModal && userToDelete && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl p-6 max-w-md w-full shadow-xl">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+                <Trash2 className="w-5 h-5 text-red-600" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900">Delete User</h3>
+            </div>
+            <p className="text-gray-600 mb-2">
+              Are you sure you want to delete <span className="font-semibold text-gray-900">{userToDelete.name}</span>?
+            </p>
+            <p className="text-sm text-gray-500 mb-6">
+              {userToDelete.email} &mdash; This will permanently delete their account and all associated data. This action cannot be undone.
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={handleConfirmDelete}
+                disabled={deleting}
+                className="flex-1 bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 disabled:opacity-50 font-medium"
+              >
+                {deleting ? 'Deleting...' : 'Yes, Delete'}
+              </button>
+              <button
+                onClick={() => { setShowDeleteModal(false); setUserToDelete(null); }}
+                disabled={deleting}
+                className="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg hover:bg-gray-300 font-medium"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Edit Role Modal */}
       {showEditModal && selectedUser && (
@@ -294,7 +378,7 @@ export default function ManageUsers() {
               <select
                 value={newRole}
                 onChange={(e) => setNewRole(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-admin-600 focus:border-transparent"
               >
                 <option value="USER">Student (USER)</option>
                 <option value="TEACHER">Teacher</option>
@@ -304,7 +388,7 @@ export default function ManageUsers() {
             <div className="flex gap-3">
               <button
                 onClick={handleUpdateRole}
-                className="flex-1 bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700"
+                className="flex-1 bg-admin-600 text-white py-2 rounded-lg hover:bg-admin-700"
               >
                 Update Role
               </button>

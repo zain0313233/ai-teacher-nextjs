@@ -78,7 +78,8 @@ export default function AdminScraping() {
       }
       
       // Call backend API to start scraping
-      const response = await fetch('http://localhost:3001/api/admin/scraping/start', {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/admin/scraping/start`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -172,7 +173,7 @@ export default function AdminScraping() {
 
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-2">
-            <Microscope className="w-8 h-8 text-purple-600" />
+            <Microscope className="w-8 h-8 text-admin-600" />
             <span className="text-2xl font-bold text-gray-900">{stats.research}</span>
           </div>
           <p className="text-sm text-gray-600">Research</p>
@@ -195,7 +196,7 @@ export default function AdminScraping() {
               onClick={() => setActiveTab('scrape')}
               className={`flex items-center gap-2 px-6 py-4 font-medium transition-colors ${
                 activeTab === 'scrape'
-                  ? 'text-purple-600 border-b-2 border-purple-600 bg-purple-50'
+                  ? 'text-admin-600 border-b-2 border-admin-600 bg-admin-50'
                   : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               }`}
             >
@@ -206,7 +207,7 @@ export default function AdminScraping() {
               onClick={() => setActiveTab('history')}
               className={`flex items-center gap-2 px-6 py-4 font-medium transition-colors ${
                 activeTab === 'history'
-                  ? 'text-purple-600 border-b-2 border-purple-600 bg-purple-50'
+                  ? 'text-admin-600 border-b-2 border-admin-600 bg-admin-50'
                   : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               }`}
             >
@@ -217,7 +218,7 @@ export default function AdminScraping() {
               onClick={() => setActiveTab('stats')}
               className={`flex items-center gap-2 px-6 py-4 font-medium transition-colors ${
                 activeTab === 'stats'
-                  ? 'text-purple-600 border-b-2 border-purple-600 bg-purple-50'
+                  ? 'text-admin-600 border-b-2 border-admin-600 bg-admin-50'
                   : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               }`}
             >
@@ -244,7 +245,7 @@ export default function AdminScraping() {
                         onClick={() => setSelectedSubject(subject.value)}
                         className={`p-4 border-2 rounded-lg transition-all ${
                           selectedSubject === subject.value
-                            ? 'border-purple-600 bg-purple-50'
+                            ? 'border-admin-600 bg-admin-50'
                             : 'border-gray-300 hover:border-gray-400'
                         }`}
                       >
@@ -282,12 +283,12 @@ export default function AdminScraping() {
                       onClick={() => setSelectedTier('research')}
                       className={`w-full p-4 border-2 rounded-lg text-left transition-all ${
                         selectedTier === 'research'
-                          ? 'border-purple-600 bg-purple-50'
+                          ? 'border-admin-600 bg-admin-50'
                           : 'border-gray-300 hover:border-gray-400'
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <Microscope className="w-6 h-6 text-purple-600" />
+                        <Microscope className="w-6 h-6 text-admin-600" />
                         <div>
                           <div className="font-medium">Research Content</div>
                           <div className="text-sm text-gray-600">NASA, CERN, NIH</div>
@@ -318,7 +319,7 @@ export default function AdminScraping() {
               <button
                 onClick={handleStartScraping}
                 disabled={isRunning}
-                className="w-full bg-purple-600 text-white py-4 rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-lg font-medium"
+                className="w-full bg-admin-600 text-white py-4 rounded-lg hover:bg-admin-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-lg font-medium"
               >
                 {isRunning ? (
                   <>
@@ -451,7 +452,7 @@ export default function AdminScraping() {
               {/* Research Sources */}
               <div>
                 <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center gap-2">
-                  <Microscope className="w-5 h-5 text-purple-600" />
+                  <Microscope className="w-5 h-5 text-admin-600" />
                   Research Content Sources
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

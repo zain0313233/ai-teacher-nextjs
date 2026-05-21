@@ -44,7 +44,8 @@ export default function AdminDashboard() {
   const fetchStats = async () => {
     try {
       const token = localStorage.getItem('accessToken');
-      const response = await fetch('http://localhost:3001/api/admin/stats', {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/admin/stats`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
@@ -80,7 +81,7 @@ export default function AdminDashboard() {
       label: 'Processed',
       value: stats?.documents.processed || 0,
       icon: CheckCircle,
-      color: 'bg-purple-500',
+      color: 'bg-admin-500',
       subtext: 'Ready for use'
     },
     {
@@ -98,7 +99,7 @@ export default function AdminDashboard() {
       description: 'Add verified textbooks and past papers',
       icon: BookOpen,
       href: '/admin/content',
-      color: 'bg-purple-600'
+      color: 'bg-admin-600'
     },
     {
       title: 'Manage Users',
@@ -126,9 +127,9 @@ export default function AdminDashboard() {
   return (
     <div>
       {/* Welcome Message */}
-      <div className="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-xl p-6 mb-8 text-white">
+      <div className="bg-gradient-to-r from-admin-600 to-admin-700 rounded-xl p-6 mb-8 text-white">
         <h2 className="text-2xl font-bold mb-2">Welcome, Admin! 👋</h2>
-        <p className="text-purple-100">
+        <p className="text-admin-100">
           You have full access to manage the AI Teacher Assistant platform. Start by uploading official content or managing users.
         </p>
       </div>
@@ -137,7 +138,7 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {loading ? (
           <div className="col-span-4 flex items-center justify-center py-12">
-            <Loader className="w-8 h-8 animate-spin text-purple-600" />
+            <Loader className="w-8 h-8 animate-spin text-admin-600" />
           </div>
         ) : (
           statsCards.map((stat, index) => {
@@ -168,7 +169,7 @@ export default function AdminDashboard() {
               <button
                 key={index}
                 onClick={() => router.push(action.href)}
-                className="bg-white rounded-xl p-6 border border-gray-200 hover:border-purple-300 hover:shadow-lg transition-all text-left"
+                className="bg-white rounded-xl p-6 border border-gray-200 hover:border-admin-300 hover:shadow-lg transition-all text-left"
               >
                 <div className="flex items-start gap-4">
                   <div className={`${action.color} w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0`}>
@@ -191,7 +192,7 @@ export default function AdminDashboard() {
           <h2 className="text-xl font-bold text-gray-900">Document Processing Status</h2>
           <button
             onClick={fetchStats}
-            className="text-sm text-purple-600 hover:text-purple-700 font-medium"
+            className="text-sm text-admin-600 hover:text-admin-700 font-medium"
           >
             Refresh
           </button>
@@ -199,7 +200,7 @@ export default function AdminDashboard() {
 
         {loading ? (
           <div className="text-center py-12">
-            <Loader className="w-8 h-8 animate-spin text-purple-600 mx-auto" />
+            <Loader className="w-8 h-8 animate-spin text-admin-600 mx-auto" />
           </div>
         ) : stats && (stats.documents.total > 0) ? (
           <div className="space-y-4">

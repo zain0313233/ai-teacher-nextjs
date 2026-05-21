@@ -42,7 +42,8 @@ export default function PastPapersPage() {
   const fetchPastPapers = async () => {
     try {
       const token = localStorage.getItem('accessToken');
-      const response = await fetch('http://localhost:3001/api/past-papers', {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/past-papers`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -98,7 +99,8 @@ export default function PastPapersPage() {
         formData.append('year', singleYear.toString());
       }
 
-      const response = await fetch('http://localhost:3001/api/past-papers/upload', {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/past-papers/upload`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -143,7 +145,8 @@ export default function PastPapersPage() {
 
     try {
       const token = localStorage.getItem('accessToken');
-      const response = await fetch(`http://localhost:3001/api/past-papers/${id}`, {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/past-papers/${id}`, {
         method: 'DELETE',
         headers: {
           Authorization: `Bearer ${token}`,

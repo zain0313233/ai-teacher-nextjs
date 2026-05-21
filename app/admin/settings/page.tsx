@@ -162,7 +162,7 @@ export default function AdminSettings() {
               onClick={() => setActiveTab('boards')}
               className={`flex items-center gap-2 px-6 py-4 font-medium transition-colors ${
                 activeTab === 'boards'
-                  ? 'text-purple-600 border-b-2 border-purple-600 bg-purple-50'
+                  ? 'text-admin-600 border-b-2 border-admin-600 bg-admin-50'
                   : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               }`}
             >
@@ -173,7 +173,7 @@ export default function AdminSettings() {
               onClick={() => setActiveTab('subjects')}
               className={`flex items-center gap-2 px-6 py-4 font-medium transition-colors ${
                 activeTab === 'subjects'
-                  ? 'text-purple-600 border-b-2 border-purple-600 bg-purple-50'
+                  ? 'text-admin-600 border-b-2 border-admin-600 bg-admin-50'
                   : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               }`}
             >
@@ -184,7 +184,7 @@ export default function AdminSettings() {
               onClick={() => setActiveTab('system')}
               className={`flex items-center gap-2 px-6 py-4 font-medium transition-colors ${
                 activeTab === 'system'
-                  ? 'text-purple-600 border-b-2 border-purple-600 bg-purple-50'
+                  ? 'text-admin-600 border-b-2 border-admin-600 bg-admin-50'
                   : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
               }`}
             >
@@ -202,7 +202,7 @@ export default function AdminSettings() {
                 <h2 className="text-xl font-semibold text-gray-900">Education Boards</h2>
                 <button
                   onClick={() => setShowAddBoard(true)}
-                  className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-admin-600 text-white rounded-lg hover:bg-admin-700 transition-colors"
                 >
                   <Plus className="w-4 h-4" />
                   Add Board
@@ -210,12 +210,12 @@ export default function AdminSettings() {
               </div>
 
               {showAddBoard && (
-                <div className="mb-6 p-4 bg-purple-50 border border-purple-200 rounded-lg">
+                <div className="mb-6 p-4 bg-admin-50 border border-admin-200 rounded-lg">
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-medium text-purple-900">Add New Board</h3>
+                    <h3 className="font-medium text-admin-900">Add New Board</h3>
                     <button
                       onClick={() => setShowAddBoard(false)}
-                      className="text-purple-600 hover:text-purple-800"
+                      className="text-admin-600 hover:text-admin-800"
                     >
                       <X className="w-5 h-5" />
                     </button>
@@ -226,19 +226,19 @@ export default function AdminSettings() {
                       placeholder="Board Name (e.g., Punjab Board)"
                       value={newBoard.name}
                       onChange={(e) => setNewBoard({ ...newBoard, name: e.target.value })}
-                      className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+                      className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-admin-600 focus:border-transparent"
                     />
                     <input
                       type="text"
                       placeholder="Board Code (e.g., punjab_board)"
                       value={newBoard.code}
                       onChange={(e) => setNewBoard({ ...newBoard, code: e.target.value })}
-                      className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+                      className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-admin-600 focus:border-transparent"
                     />
                   </div>
                   <button
                     onClick={handleAddBoard}
-                    className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                    className="px-4 py-2 bg-admin-600 text-white rounded-lg hover:bg-admin-700 transition-colors"
                   >
                     Add Board
                   </button>
@@ -252,7 +252,7 @@ export default function AdminSettings() {
                     className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
                   >
                     <div className="flex items-center gap-4">
-                      <Building2 className="w-5 h-5 text-purple-600" />
+                      <Building2 className="w-5 h-5 text-admin-600" />
                       <div>
                         <p className="font-medium text-gray-900">{board.name}</p>
                         <p className="text-sm text-gray-500">{board.code}</p>
@@ -289,7 +289,7 @@ export default function AdminSettings() {
                 <h2 className="text-xl font-semibold text-gray-900">Subjects</h2>
                 <button
                   onClick={() => setShowAddSubject(true)}
-                  className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-admin-600 text-white rounded-lg hover:bg-admin-700 transition-colors"
                 >
                   <Plus className="w-4 h-4" />
                   Add Subject
@@ -297,12 +297,12 @@ export default function AdminSettings() {
               </div>
 
               {showAddSubject && (
-                <div className="mb-6 p-4 bg-purple-50 border border-purple-200 rounded-lg">
+                <div className="mb-6 p-4 bg-admin-50 border border-admin-200 rounded-lg">
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-medium text-purple-900">Add New Subject</h3>
+                    <h3 className="font-medium text-admin-900">Add New Subject</h3>
                     <button
                       onClick={() => setShowAddSubject(false)}
-                      className="text-purple-600 hover:text-purple-800"
+                      className="text-admin-600 hover:text-admin-800"
                     >
                       <X className="w-5 h-5" />
                     </button>
@@ -313,19 +313,19 @@ export default function AdminSettings() {
                       placeholder="Subject Name (e.g., Mathematics)"
                       value={newSubject.name}
                       onChange={(e) => setNewSubject({ ...newSubject, name: e.target.value })}
-                      className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+                      className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-admin-600 focus:border-transparent"
                     />
                     <input
                       type="text"
                       placeholder="Subject Code (e.g., mathematics)"
                       value={newSubject.code}
                       onChange={(e) => setNewSubject({ ...newSubject, code: e.target.value })}
-                      className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+                      className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-admin-600 focus:border-transparent"
                     />
                   </div>
                   <button
                     onClick={handleAddSubject}
-                    className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                    className="px-4 py-2 bg-admin-600 text-white rounded-lg hover:bg-admin-700 transition-colors"
                   >
                     Add Subject
                   </button>
@@ -339,7 +339,7 @@ export default function AdminSettings() {
                     className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <BookOpen className="w-5 h-5 text-purple-600" />
+                      <BookOpen className="w-5 h-5 text-admin-600" />
                       <div>
                         <p className="font-medium text-gray-900">{subject.name}</p>
                         <p className="text-sm text-gray-500">{subject.code}</p>
@@ -387,7 +387,7 @@ export default function AdminSettings() {
                         type="number"
                         value={systemConfig.maxUploadSize}
                         onChange={(e) => setSystemConfig({ ...systemConfig, maxUploadSize: parseInt(e.target.value) })}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-admin-600 focus:border-transparent"
                       />
                     </div>
                     <div>
@@ -413,7 +413,7 @@ export default function AdminSettings() {
                                   });
                                 }
                               }}
-                              className="rounded text-purple-600 focus:ring-purple-600"
+                              className="rounded text-admin-600 focus:ring-admin-600"
                             />
                             <span className="text-sm text-gray-700">.{type}</span>
                           </label>
@@ -436,7 +436,7 @@ export default function AdminSettings() {
                         type="checkbox"
                         checked={systemConfig.enableOCR}
                         onChange={(e) => setSystemConfig({ ...systemConfig, enableOCR: e.target.checked })}
-                        className="w-12 h-6 rounded-full appearance-none bg-gray-300 checked:bg-purple-600 relative cursor-pointer transition-colors"
+                        className="w-12 h-6 rounded-full appearance-none bg-gray-300 checked:bg-admin-600 relative cursor-pointer transition-colors"
                       />
                     </label>
                     <label className="flex items-center justify-between">
@@ -448,7 +448,7 @@ export default function AdminSettings() {
                         type="checkbox"
                         checked={systemConfig.enableVisionModel}
                         onChange={(e) => setSystemConfig({ ...systemConfig, enableVisionModel: e.target.checked })}
-                        className="w-12 h-6 rounded-full appearance-none bg-gray-300 checked:bg-purple-600 relative cursor-pointer transition-colors"
+                        className="w-12 h-6 rounded-full appearance-none bg-gray-300 checked:bg-admin-600 relative cursor-pointer transition-colors"
                       />
                     </label>
                   </div>
@@ -464,7 +464,7 @@ export default function AdminSettings() {
                     <select
                       value={systemConfig.defaultLanguage}
                       onChange={(e) => setSystemConfig({ ...systemConfig, defaultLanguage: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-admin-600 focus:border-transparent"
                     >
                       <option value="english">English</option>
                       <option value="urdu">Urdu</option>
@@ -483,7 +483,7 @@ export default function AdminSettings() {
         <button
           onClick={handleSaveSettings}
           disabled={saving}
-          className="flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 px-6 py-3 bg-admin-600 text-white rounded-lg hover:bg-admin-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {saving ? (
             <>

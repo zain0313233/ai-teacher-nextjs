@@ -1,9 +1,10 @@
 'use client';
 
-import { Search, Download, Eye, Calendar, Filter, Loader2 } from 'lucide-react';
+import { Search, Download, Calendar, Loader2, ClipboardList, BookOpen, CalendarDays, FileDown, Clock, Hash, ChevronDown } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
+import Link from 'next/link';
 
 interface Exam {
   id: string;
@@ -22,6 +23,8 @@ export default function ExamHistory() {
   const [searchQuery, setSearchQuery] = useState('');
   const [exams, setExams] = useState<Exam[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filterType, setFilterType] = useState('');
+  const [expandedExam, setExpandedExam] = useState<string | null>(null);
 
   useEffect(() => {
     loadExams();
@@ -31,7 +34,6 @@ export default function ExamHistory() {
     try {
       setLoading(true);
       const response = await api.getExams();
-      // Extract exams array from response
       const examsData = Array.isArray(response) ? response : (response.exams || response.data || []);
       setExams(examsData);
     } catch (error: any) {
@@ -41,31 +43,25 @@ export default function ExamHistory() {
     }
   };
 
-  const filteredExams = exams.filter(exam =>
-    exam.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    exam.class.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    exam.examType.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredExams = exams.filter(exam => {
+    const matchesSearch =
+      exam.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      exam.class.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      exam.examType.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesType = !filterType || exam.examType === filterType;
+    return matchesSearch && matchesType;
+  });
 
   const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
+    return new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
   };
 
   const formatTime = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+    return new Date(dateString).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
   };
 
   const getExamTitle = (exam: Exam) => {
-    const type = exam.examType.charAt(0).toUpperCase() + exam.examType.slice(1);
+    const type = exam.examType.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('-');
     return `${exam.subject} ${type} Exam`;
   };
 
@@ -73,147 +69,237 @@ export default function ExamHistory() {
     window.open(fileUrl, '_blank');
   };
 
+  const uniqueTypes = [...new Set(exams.map(e => e.examType))];
+
+  const thisWeekCount = exams.filter(e => {
+    const d = new Date(e.createdAt);
+    const w = new Date();
+    w.setDate(w.getDate() - 7);
+    return d >= w;
+  }).length;
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Exam History</h1>
-        <p className="text-gray-600">View and manage all your generated exams</p>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center">
+            <ClipboardList className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Exam History</h1>
+            <p className="text-sm text-gray-500">View and manage all your generated exams</p>
+          </div>
+        </div>
+        <span className="text-sm text-gray-500 bg-gray-100 px-3 py-1.5 rounded-lg font-medium">
+          {exams.length} exam{exams.length !== 1 ? 's' : ''}
+        </span>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-          <p className="text-gray-600 text-sm mb-1">Total Exams</p>
-          <p className="text-3xl font-bold text-gray-900">{exams.length}</p>
-        </div>
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-          <p className="text-gray-600 text-sm mb-1">Subjects</p>
-          <p className="text-3xl font-bold text-blue-600">{new Set(exams.map(e => e.subject)).size}</p>
-        </div>
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-          <p className="text-gray-600 text-sm mb-1">This Week</p>
-          <p className="text-3xl font-bold text-green-600">
-            {exams.filter(e => {
-              const examDate = new Date(e.createdAt);
-              const weekAgo = new Date();
-              weekAgo.setDate(weekAgo.getDate() - 7);
-              return examDate >= weekAgo;
-            }).length}
-          </p>
-        </div>
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-          <p className="text-gray-600 text-sm mb-1">Files Generated</p>
-          <p className="text-3xl font-bold text-purple-600">{exams.reduce((sum, e) => sum + e.fileUrls.length, 0)}</p>
-        </div>
-      </div>
-
-      {/* Search and Filter */}
-      <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search exams..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
-            />
-          </div>
-          <button className="flex items-center justify-center gap-2 px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg hover:border-gray-400 transition-colors">
-            <Filter className="w-5 h-5" />
-            <span>Filter</span>
-          </button>
-          <button className="flex items-center justify-center gap-2 px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg hover:border-gray-400 transition-colors">
-            <Calendar className="w-5 h-5" />
-            <span>Date Range</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Exams List */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-900">
-            All Exams ({filteredExams.length})
-          </h2>
-        </div>
-        
-        {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
-          </div>
-        ) : filteredExams.length === 0 ? (
-          <div className="text-center py-12">
-            <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <p className="text-gray-600">No exams found</p>
-            <p className="text-sm text-gray-500 mt-2">Generate your first exam to see it here</p>
-          </div>
-        ) : (
-          <div className="divide-y divide-gray-200">
-            {filteredExams.map((exam) => (
-              <div key={exam.id} className="p-6 hover:bg-gray-50 transition-colors">
-                <div className="flex flex-col lg:flex-row lg:items-center gap-4">
-                  {/* Exam Info */}
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-gray-900 mb-2">{getExamTitle(exam)}</h3>
-                    <div className="flex flex-wrap gap-4 text-sm text-gray-600">
-                      <div className="flex items-center gap-2">
-                        <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full">
-                          {exam.subject}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <span className="font-medium">Class:</span> {exam.class}
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <span className="font-medium">Section:</span> {exam.section}
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Calendar className="w-4 h-4" />
-                        {formatDate(exam.createdAt)} at {formatTime(exam.createdAt)}
-                      </div>
-                    </div>
-                    {exam.chapterStart && exam.chapterEnd && (
-                      <div className="mt-2 text-sm text-gray-600">
-                        <span className="font-medium">Chapters:</span> {exam.chapterStart} - {exam.chapterEnd}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* File Stats */}
-                  <div className="flex gap-6 text-sm">
-                    <div className="text-center">
-                      <p className="text-gray-600">Files</p>
-                      <p className="font-semibold text-gray-900">{exam.fileUrls.length}</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-gray-600">Topics</p>
-                      <p className="font-semibold text-gray-900">{exam.topics.length}</p>
-                    </div>
-                    <div className="text-center border-l border-gray-300 pl-6">
-                      <p className="text-gray-600">Type</p>
-                      <p className="font-semibold text-blue-600 capitalize">{exam.examType}</p>
-                    </div>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex gap-2">
-                    {exam.fileUrls.map((fileUrl, index) => (
-                      <button
-                        key={index}
-                        onClick={() => handleDownload(fileUrl)}
-                        className="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors"
-                        title={`Download file ${index + 1}`}
-                      >
-                        <Download className="w-5 h-5" />
-                      </button>
-                    ))}
-                  </div>
+      {/* Stat Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          { label: 'Total Exams', value: exams.length, icon: ClipboardList, iconBg: 'bg-blue-500' },
+          { label: 'Subjects', value: new Set(exams.map(e => e.subject)).size, icon: BookOpen, iconBg: 'bg-emerald-500' },
+          { label: 'This Week', value: thisWeekCount, icon: CalendarDays, iconBg: 'bg-amber-500' },
+          { label: 'Files Generated', value: exams.reduce((s, e) => s + e.fileUrls.length, 0), icon: FileDown, iconBg: 'bg-purple-500' },
+        ].map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <div key={stat.label} className="bg-white rounded-xl border border-gray-200 p-5">
+              <div className="flex items-start justify-between mb-3">
+                <div className={`${stat.iconBg} w-10 h-10 rounded-xl flex items-center justify-center`}>
+                  <Icon className="w-5 h-5 text-white" />
                 </div>
               </div>
-            ))}
+              <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
+              <p className="text-sm text-gray-500 mt-0.5">{stat.label}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Exam List */}
+      <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        {/* Search & Filter Header */}
+        <div className="px-6 py-4 border-b border-gray-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <h2 className="text-base font-semibold text-gray-900">
+            All Exams
+            <span className="ml-2 text-xs font-medium bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
+              {filteredExams.length}
+            </span>
+          </h2>
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <div className="relative flex-1 sm:w-56">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-8 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+              />
+            </div>
+            {uniqueTypes.length > 1 && (
+              <select
+                value={filterType}
+                onChange={(e) => setFilterType(e.target.value)}
+                className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+              >
+                <option value="">All Types</option>
+                {uniqueTypes.map(t => (
+                  <option key={t} value={t}>{t.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('-')}</option>
+                ))}
+              </select>
+            )}
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="flex items-center justify-center py-16">
+            <div className="text-center">
+              <Loader2 className="w-8 h-8 text-blue-600 animate-spin mx-auto mb-3" />
+              <p className="text-sm text-gray-500">Loading exams...</p>
+            </div>
+          </div>
+        ) : filteredExams.length === 0 ? (
+          <div className="text-center py-16">
+            <div className="w-14 h-14 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <ClipboardList className="w-6 h-6 text-gray-400" />
+            </div>
+            <p className="font-medium text-gray-700">No exams found</p>
+            <p className="text-sm text-gray-500 mt-1 mb-4">Generate your first exam to see it here</p>
+            <Link
+              href="/teacher/generate"
+              className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700"
+            >
+              Generate Exam →
+            </Link>
+          </div>
+        ) : (
+          <div className="divide-y divide-gray-100">
+            {filteredExams.map((exam) => {
+              const sc = (() => {
+                const colors: Record<string, { bg: string; text: string; dot: string }> = {
+                  Mathematics: { bg: 'bg-blue-50', text: 'text-blue-700', dot: 'bg-blue-500' },
+                  Physics: { bg: 'bg-violet-50', text: 'text-violet-700', dot: 'bg-violet-500' },
+                  Chemistry: { bg: 'bg-emerald-50', text: 'text-emerald-700', dot: 'bg-emerald-500' },
+                  Biology: { bg: 'bg-rose-50', text: 'text-rose-700', dot: 'bg-rose-500' },
+                  English: { bg: 'bg-amber-50', text: 'text-amber-700', dot: 'bg-amber-500' },
+                };
+                return colors[exam.subject] || { bg: 'bg-gray-50', text: 'text-gray-700', dot: 'bg-gray-400' };
+              })();
+              const isExpanded = expandedExam === exam.id;
+
+              return (
+                <div key={exam.id} className="hover:bg-gray-50/50 transition-colors">
+                  <div
+                    className="flex items-center gap-4 px-6 py-4 cursor-pointer"
+                    onClick={() => setExpandedExam(isExpanded ? null : exam.id)}
+                  >
+                    {/* Subject Color Bar */}
+                    <div className={`w-1 h-12 rounded-full ${sc.dot} flex-shrink-0`} />
+
+                    {/* Main Info */}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-gray-900 truncate">{getExamTitle(exam)}</p>
+                      <div className="flex items-center gap-2 mt-1 flex-wrap">
+                        <span className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full ${sc.bg} ${sc.text}`}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${sc.dot}`} />
+                          {exam.subject}
+                        </span>
+                        <span className="text-xs text-gray-400">Class {exam.class}</span>
+                        {exam.section && (
+                          <>
+                            <span className="text-xs text-gray-300">|</span>
+                            <span className="text-xs text-gray-400">Sec. {exam.section}</span>
+                          </>
+                        )}
+                        {exam.chapterStart && exam.chapterEnd && (
+                          <>
+                            <span className="text-xs text-gray-300">|</span>
+                            <span className="text-xs text-gray-400">Ch. {exam.chapterStart}-{exam.chapterEnd}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Compact Stats */}
+                    <div className="hidden sm:flex items-center gap-3 flex-shrink-0">
+                      <div className="flex items-center gap-1.5 bg-gray-50 px-2.5 py-1.5 rounded-lg">
+                        <FileDown className="w-3 h-3 text-gray-400" />
+                        <span className="text-xs font-semibold text-gray-700">{exam.fileUrls.length}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 bg-gray-50 px-2.5 py-1.5 rounded-lg">
+                        <Hash className="w-3 h-3 text-gray-400" />
+                        <span className="text-xs font-semibold text-gray-700">{exam.topics.length}</span>
+                        <span className="text-[10px] text-gray-400">topics</span>
+                      </div>
+                      <span className="text-[11px] font-medium text-indigo-600 bg-indigo-50 px-2 py-1 rounded-full capitalize">
+                        {exam.examType.split('-').join(' ')}
+                      </span>
+                    </div>
+
+                    {/* Date & Expand */}
+                    <div className="flex items-center gap-3 flex-shrink-0">
+                      <div className="hidden md:flex items-center gap-1.5 text-xs text-gray-400">
+                        <Clock className="w-3 h-3" />
+                        {formatDate(exam.createdAt)}
+                      </div>
+                      <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                    </div>
+                  </div>
+
+                  {/* Expanded Section */}
+                  {isExpanded && (
+                    <div className="px-6 pb-4 ml-5 border-l-2 border-gray-100 ml-[2.85rem]">
+                      <div className="flex flex-wrap items-center gap-4 mb-3">
+                        {/* Mobile stats */}
+                        <div className="flex sm:hidden items-center gap-2 flex-wrap">
+                          <span className="text-xs text-gray-500">Files: <strong>{exam.fileUrls.length}</strong></span>
+                          <span className="text-xs text-gray-300">|</span>
+                          <span className="text-xs text-gray-500">Topics: <strong>{exam.topics.length}</strong></span>
+                          <span className="text-xs text-gray-300">|</span>
+                          <span className="text-xs text-indigo-600 font-medium capitalize">{exam.examType.split('-').join(' ')}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-xs text-gray-500">
+                          <Calendar className="w-3 h-3" />
+                          {formatDate(exam.createdAt)} at {formatTime(exam.createdAt)}
+                        </div>
+                      </div>
+
+                      {exam.topics.length > 0 && (
+                        <div className="mb-3">
+                          <p className="text-xs font-semibold text-gray-600 mb-1.5">Topics</p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {exam.topics.map((t, i) => (
+                              <span key={i} className="text-[11px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
+                                {t}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {exam.fileUrls.length > 0 && (
+                        <div className="flex items-center gap-2">
+                          {exam.fileUrls.map((fileUrl, index) => (
+                            <button
+                              key={index}
+                              onClick={(e) => { e.stopPropagation(); handleDownload(fileUrl); }}
+                              className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors"
+                            >
+                              <Download className="w-3 h-3" />
+                              Download {exam.fileUrls.length > 1 ? `#${index + 1}` : ''}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

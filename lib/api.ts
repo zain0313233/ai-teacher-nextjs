@@ -42,10 +42,17 @@ class ApiClient {
   }
 
   // Auth endpoints
-  async register(name: string, email: string, password: string, role: string = 'USER') {
+  async register(payload: {
+    name: string; email: string; password: string; role: string;
+    educationLevel?: string; classGrade?: string; group?: string; board?: string;
+    degree?: string; semester?: string; subjects?: string[]; targetExam?: string;
+    schoolName?: string; city?: string;
+    subjectsTaught?: string[]; classesTaught?: string[];
+    institutionType?: string; experienceYears?: number;
+  }) {
     return this.request<ApiResponse>('/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ name, email, password, role }),
+      body: JSON.stringify(payload),
     });
   }
 
@@ -134,6 +141,17 @@ class ApiClient {
     return this.request<ApiResponse>('/users/plan', {
       method: 'PATCH',
       body: JSON.stringify({ plan }),
+    });
+  }
+
+  async getMyProfile() {
+    return this.request<ApiResponse>('/users/me/profile');
+  }
+
+  async updateMyProfile(data: Record<string, any>) {
+    return this.request<ApiResponse>('/users/me/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(data),
     });
   }
 
@@ -233,14 +251,22 @@ class ApiClient {
     return this.request<ApiResponse>('/patterns/stats');
   }
 
+  // Past Papers
+  async getPastPapers() {
+    return this.request<ApiResponse>('/past-papers');
+  }
+
   // Paper Pattern Analysis (for teachers)
   async getPaperPatterns(subject: string, classLevel: string, chapter: number | null = null) {
-    const params = new URLSearchParams({
-      subject,
-      class: classLevel,
-      ...(chapter && { chapter: chapter.toString() }),
+    const chapters = chapter ? [chapter] : [];
+    return this.request<ApiResponse>(`/past-papers/patterns`, {
+      method: 'POST',
+      body: JSON.stringify({
+        subject,
+        chapters,
+        mode: 'smart',
+      }),
     });
-    return this.request<ApiResponse>(`/past-papers/pattern-analysis?${params}`);
   }
 
   async updatePattern(id: string, data: {
@@ -275,11 +301,29 @@ class ApiClient {
     });
   }
 
+  // Admin content management
+  async getAdminContent(params?: { subject?: string; documentType?: string; search?: string }) {
+    const qs = new URLSearchParams();
+    if (params?.subject) qs.set('subject', params.subject);
+    if (params?.documentType) qs.set('documentType', params.documentType);
+    if (params?.search) qs.set('search', params.search);
+    const query = qs.toString() ? `?${qs.toString()}` : '';
+    return this.request<ApiResponse>(`/admin/content${query}`);
+  }
+
+  async deleteAdminContent(id: string) {
+    return this.request<ApiResponse>(`/admin/content/${id}`, { method: 'DELETE' });
+  }
+
   // AI Exam Assistant endpoints
   async chatWithAssistant(message: string, context?: {
     subject?: string;
     class?: string;
     examType?: string;
+    board?: string;
+    level?: string;
+    group?: string;
+    year?: number;
   }) {
     return this.request<ApiResponse>('/exam-assistant/chat', {
       method: 'POST',

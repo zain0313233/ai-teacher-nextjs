@@ -34,7 +34,8 @@ export default function ContentVerification() {
   const fetchPendingContent = async () => {
     try {
       const token = localStorage.getItem('accessToken');
-      const response = await fetch('http://localhost:3001/api/admin/verification/pending', {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/admin/verification/pending`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
@@ -52,7 +53,8 @@ export default function ContentVerification() {
   const handleApprove = async (documentId: string) => {
     try {
       const token = localStorage.getItem('accessToken');
-      const response = await fetch(`http://localhost:3001/api/admin/verification/${documentId}/approve`, {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/admin/verification/${documentId}/approve`, {
         method: 'PATCH',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -74,7 +76,8 @@ export default function ContentVerification() {
 
     try {
       const token = localStorage.getItem('accessToken');
-      const response = await fetch(`http://localhost:3001/api/admin/verification/${documentId}/reject`, {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+      const response = await fetch(`${API_URL}/admin/verification/${documentId}/reject`, {
         method: 'PATCH',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -159,7 +162,7 @@ export default function ContentVerification() {
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-3">
-                      <FileText className="w-5 h-5 text-purple-600" />
+                      <FileText className="w-5 h-5 text-admin-600" />
                       <h3 className="font-semibold text-gray-900">{doc.fileName}</h3>
                       <span className="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-medium">
                         Pending
@@ -274,7 +277,7 @@ export default function ContentVerification() {
                     href={selectedDoc.fileUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-purple-600 hover:text-purple-700 underline"
+                    className="text-admin-600 hover:text-admin-700 underline"
                   >
                     Open PDF in new tab
                   </a>

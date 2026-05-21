@@ -68,3 +68,148 @@
     color: hsl(var(--foreground));
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   DARK PORTAL THEME  –  Student & Teacher portals (not Admin)
+   Applied via .dark-portal class on <main> in DashboardLayout / TeacherDashboardLayout
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ─── Structural backgrounds ─────────────────────────────────────────────── */
+.dark-portal .bg-white                     { background-color: #1A1F2E !important; }
+.dark-portal .bg-gray-50                   { background-color: #0F1117 !important; }
+.dark-portal .bg-gray-100                  { background-color: #232938 !important; }
+.dark-portal .bg-gray-200                  { background-color: #2A2F3E !important; }
+.dark-portal .bg-white\/50                 { background-color: rgba(26,31,46,0.5) !important; }
+
+/* ─── Text colors ─────────────────────────────────────────────────────────── */
+.dark-portal .text-gray-900                { color: #ffffff   !important; }
+.dark-portal .text-gray-800                { color: #e2e8f0   !important; }
+.dark-portal .text-gray-700                { color: #CBD5E1   !important; }
+.dark-portal .text-gray-600                { color: #8B92A5   !important; }
+.dark-portal .text-gray-500                { color: #8B92A5   !important; }
+.dark-portal .text-gray-400                { color: #6B7280   !important; }
+.dark-portal .text-gray-300                { color: #4B5563   !important; }
+
+/* ─── Borders & dividers ──────────────────────────────────────────────────── */
+.dark-portal .border-gray-100,
+.dark-portal .border-gray-200,
+.dark-portal .border-gray-300              { border-color: #2A2F3E !important; }
+
+.dark-portal .divide-gray-100 > * + *,
+.dark-portal .divide-gray-200 > * + *      { border-color: #2A2F3E !important; }
+
+/* ─── Hover states ────────────────────────────────────────────────────────── */
+.dark-portal .hover\:bg-gray-50:hover,
+.dark-portal .hover\:bg-gray-50\/50:hover  { background-color: #232938 !important; }
+.dark-portal .hover\:bg-gray-100:hover     { background-color: #2A2F3E !important; }
+.dark-portal .hover\:bg-gray-200:hover     { background-color: #374151 !important; }
+
+/* ─── Table headers ───────────────────────────────────────────────────────── */
+.dark-portal thead,
+.dark-portal thead tr                      { background-color: #0F1117 !important; }
+.dark-portal .bg-gray-50 th                { background-color: #0F1117 !important; }
+.dark-portal tbody tr                      { background-color: #1A1F2E !important; }
+.dark-portal tbody tr:hover                { background-color: #232938 !important; }
+
+/* ─── Form elements ───────────────────────────────────────────────────────── */
+.dark-portal input[type="text"],
+.dark-portal input[type="email"],
+.dark-portal input[type="number"],
+.dark-portal input[type="password"],
+.dark-portal input[type="file"],
+.dark-portal select,
+.dark-portal textarea {
+  background-color: #0F1117 !important;
+  border-color: #2A2F3E !important;
+  color: #e2e8f0 !important;
+}
+.dark-portal input::placeholder,
+.dark-portal textarea::placeholder         { color: #6B7280 !important; }
+.dark-portal input:focus,
+.dark-portal select:focus,
+.dark-portal textarea:focus {
+  border-color: #00C9A7 !important;
+  box-shadow: 0 0 0 2px rgba(0,201,167,0.15) !important;
+  outline: none !important;
+}
+.dark-portal select option                 { background-color: #1A1F2E; color: #e2e8f0; }
+
+/* ─── Opacity variants of gray bg ────────────────────────────────────────── */
+.dark-portal .bg-gray-50\/50                { background-color: rgba(15,17,23,0.5)   !important; }
+.dark-portal .bg-gray-100\/50               { background-color: rgba(35,41,56,0.5)   !important; }
+
+/* ─── Upload mode card buttons ────────────────────────────────────────────── */
+.dark-portal .border-gray-200.hover\:border-gray-300 {
+  background-color: #1A1F2E !important;
+}
+
+/* ─── Drag/Drop zone ──────────────────────────────────────────────────────── */
+.dark-portal .border-dashed.border-gray-300  { border-color: #2A2F3E !important; }
+.dark-portal .border-dashed:hover            { border-color: #00C9A7 !important; }
+
+/* ─── Shadows ─────────────────────────────────────────────────────────────── */
+.dark-portal .shadow-sm,
+.dark-portal .shadow-md                    { box-shadow: 0 1px 3px rgba(0,0,0,0.4) !important; }
+
+/* ─── Info/warning/success banners (keep tinted, darken bg) ──────────────── */
+.dark-portal .bg-blue-50                   { background-color: rgba(59,130,246,0.1) !important; }
+.dark-portal .border-blue-200              { border-color: rgba(59,130,246,0.3)   !important; }
+.dark-portal .bg-blue-100                  { background-color: rgba(59,130,246,0.15) !important; }
+.dark-portal .bg-amber-50                  { background-color: rgba(245,158,11,0.1) !important; }
+.dark-portal .border-amber-200             { border-color: rgba(245,158,11,0.3)   !important; }
+.dark-portal .bg-amber-100                 { background-color: rgba(245,158,11,0.15) !important; }
+.dark-portal .bg-red-50                    { background-color: rgba(239,68,68,0.1) !important; }
+.dark-portal .border-red-200               { border-color: rgba(239,68,68,0.3)    !important; }
+.dark-portal .bg-emerald-50                { background-color: rgba(16,185,129,0.1) !important; }
+.dark-portal .border-emerald-200           { border-color: rgba(16,185,129,0.3)   !important; }
+.dark-portal .bg-green-100                 { background-color: rgba(16,185,129,0.15) !important; }
+.dark-portal .border-green-200             { border-color: rgba(16,185,129,0.3)   !important; }
+.dark-portal .bg-yellow-100                { background-color: rgba(245,158,11,0.15) !important; }
+.dark-portal .border-yellow-200            { border-color: rgba(245,158,11,0.3)   !important; }
+
+/* ─── Blue text links & info text ────────────────────────────────────────── */
+.dark-portal .text-blue-900                { color: #93c5fd !important; }
+.dark-portal .text-blue-800                { color: #93c5fd !important; }
+.dark-portal .text-blue-700                { color: #60a5fa !important; }
+
+/* ─── Recharts dark tooltips ─────────────────────────────────────────────── */
+.dark-portal .recharts-default-tooltip     {
+  background-color: #1A1F2E !important;
+  border-color: #2A2F3E !important;
+  color: #e2e8f0 !important;
+}
+.dark-portal .recharts-cartesian-grid-horizontal line,
+.dark-portal .recharts-cartesian-grid-vertical   line { stroke: #2A2F3E !important; }
+
+/* ─── Scrollbar (optional polish) ────────────────────────────────────────── */
+.dark-portal ::-webkit-scrollbar            { width: 6px; height: 6px; }
+.dark-portal ::-webkit-scrollbar-track      { background: #0F1117; }
+.dark-portal ::-webkit-scrollbar-thumb      { background: #2A2F3E; border-radius: 3px; }
+.dark-portal ::-webkit-scrollbar-thumb:hover{ background: #00C9A7; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   END DARK PORTAL THEME
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── Ustaad Chat Animations ────────────────────────────────────────────────── */
+@keyframes slideUpFade {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+@keyframes dotBounce {
+  0%, 80%, 100% { transform: translateY(0);    opacity: 0.6; }
+  40%           { transform: translateY(-5px); opacity: 1;   }
+}
+@keyframes pulseSoft {
+  0%, 100% { opacity: 0.45; }
+  50%       { opacity: 0.75; }
+}
+@keyframes chipPulse {
+  0%, 100% { opacity: 0.7; }
+  50%       { opacity: 1;   }
+}
+
+.ustaad-slide-up       { animation: slideUpFade 0.28s ease forwards; }
+.ustaad-dot            { animation: dotBounce   1.2s ease-in-out infinite; }
+.ustaad-pulse-soft     { animation: pulseSoft   3s   ease-in-out infinite; }
+.ustaad-chip-pulse     { animation: chipPulse   2.8s ease-in-out infinite; }
