@@ -143,6 +143,7 @@ export default function UploadedContentPage() {
   const [expandedDoc, setExpandedDoc] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Document | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [reprocessingId, setReprocessingId] = useState<string | null>(null);
 
   const loadContent = useCallback(async () => {
     try {
@@ -178,6 +179,28 @@ export default function UploadedContentPage() {
       toast.error(err.message || 'Failed to delete');
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const handleReprocess = async (doc: Document) => {
+    if (
+      !confirm(
+        `Reprocess "${doc.fileName}"?\n\nUses the same file in storage (no re-upload). Old Pinecone vectors are cleared, then text + figures are indexed again with current settings (e.g. class level).`,
+      )
+    ) {
+      return;
+    }
+    try {
+      setReprocessingId(doc.id);
+      await api.reprocessAdminContent(doc.id);
+      setDocuments(prev =>
+        prev.map(d => (d.id === doc.id ? { ...d, processed: false } : d)),
+      );
+      toast.success('Reprocessing started — refresh in a few minutes when AI engine finishes');
+    } catch (err: any) {
+      toast.error(err.message || 'Reprocess failed');
+    } finally {
+      setReprocessingId(null);
     }
   };
 
@@ -399,6 +422,19 @@ export default function UploadedContentPage() {
 
                       {/* Action Buttons */}
                       <div className="flex items-center gap-1.5 flex-shrink-0">
+                        <button
+                          onClick={e => { e.stopPropagation(); handleReprocess(doc); }}
+                          disabled={reprocessingId === doc.id}
+                          title="Re-index from Supabase file (fixes metadata, no re-upload)"
+                          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-admin-700 bg-admin-50 hover:bg-admin-100 border border-admin-200 rounded-lg transition-colors disabled:opacity-50"
+                        >
+                          {reprocessingId === doc.id ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <RefreshCw className="w-3.5 h-3.5" />
+                          )}
+                          <span className="hidden sm:inline">Reprocess</span>
+                        </button>
                         <button
                           onClick={e => { e.stopPropagation(); handleDownload(doc); }}
                           title="Download file"

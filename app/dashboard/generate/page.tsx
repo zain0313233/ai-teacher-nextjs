@@ -1,11 +1,39 @@
 'use client';
 
 import { Sparkles, Loader2 } from 'lucide-react';
-import { useState, Suspense, useEffect } from 'react';
+import { useState, Suspense, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
 import { AIExamAssistant } from '@/components/AIExamAssistant';
+
+type ChapterOption = { number: number; name: string };
+
+function buildTopicsFromChapters(
+  chapters: ChapterOption[],
+  chapterStart: string,
+  chapterEnd: string,
+  examType: string,
+): string {
+  if (!chapters.length) return '';
+
+  if (examType === 'final') {
+    return chapters
+      .map((ch) => `Chapter ${ch.number}: ${ch.name}`)
+      .join(', ');
+  }
+
+  const start = parseInt(chapterStart, 10);
+  const end = parseInt(chapterEnd, 10);
+  if (!chapterStart || !chapterEnd || Number.isNaN(start) || Number.isNaN(end)) {
+    return '';
+  }
+
+  return chapters
+    .filter((ch) => ch.number >= start && ch.number <= end)
+    .map((ch) => `Chapter ${ch.number}: ${ch.name}`)
+    .join(', ');
+}
 
 function GenerateExamContent() {
   const router = useRouter();
@@ -17,6 +45,7 @@ function GenerateExamContent() {
   const [loading, setLoading] = useState(true);
   const [loadingChapters, setLoadingChapters] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const topicsTouchedRef = useRef(false);
   
   // New: Generated exam state
   const [generatedExam, setGeneratedExam] = useState<{
@@ -46,11 +75,28 @@ function GenerateExamContent() {
 
   useEffect(() => {
     if (formData.subject) {
+      topicsTouchedRef.current = false;
       loadChapters(formData.subject);
     } else {
       setChapters([]);
     }
   }, [formData.subject]);
+
+  // Auto-fill topics from selected chapter range (unless user edited the field)
+  useEffect(() => {
+    if (topicsTouchedRef.current) return;
+    const autoTopics = buildTopicsFromChapters(
+      chapters,
+      formData.chapterStart,
+      formData.chapterEnd,
+      formData.examType,
+    );
+    if (autoTopics) {
+      setFormData((prev) =>
+        prev.topics === autoTopics ? prev : { ...prev, topics: autoTopics },
+      );
+    }
+  }, [chapters, formData.chapterStart, formData.chapterEnd, formData.examType]);
 
   const loadPatterns = async () => {
     try {
@@ -97,6 +143,10 @@ function GenerateExamContent() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
+
+    if (name === 'topics') {
+      topicsTouchedRef.current = true;
+    }
     
     if (type === 'checkbox') {
       const checked = (e.target as HTMLInputElement).checked;
@@ -104,6 +154,18 @@ function GenerateExamContent() {
     } else {
       setFormData(prev => ({ ...prev, [name]: value }));
     }
+  };
+
+  const resolveTopicsForSubmit = (): string[] => {
+    const manual = formData.topics.split(',').map((t) => t.trim()).filter(Boolean);
+    if (manual.length > 0) return manual;
+    const auto = buildTopicsFromChapters(
+      chapters,
+      formData.chapterStart,
+      formData.chapterEnd,
+      formData.examType,
+    );
+    return auto.split(',').map((t) => t.trim()).filter(Boolean);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -157,7 +219,7 @@ function GenerateExamContent() {
         },
         includeAnswerKeyLayout: formData.includeAnswerKeyLayout,
         timeAllowed: formData.timeAllowed,
-        topics: formData.topics.split(',').map(t => t.trim()).filter(t => t),
+        topics: resolveTopicsForSubmit(),
         usePastPaperIntelligence: formData.usePastPaperIntelligence,  // NEW!
         generationMode: formData.generationMode  // NEW!
       };
@@ -174,7 +236,14 @@ function GenerateExamContent() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to generate exam');
+        let message = 'Failed to generate exam';
+        try {
+          const errBody = await response.json();
+          message = errBody.message || errBody.detail || message;
+        } catch {
+          /* non-JSON error body */
+        }
+        throw new Error(message);
       }
 
       // Get the blob and create a URL for it
@@ -456,10 +525,10 @@ function GenerateExamContent() {
               onChange={handleChange}
               rows={3}
               className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
-              placeholder="e.g., Thermodynamics, Newton's Laws, Energy Conservation..."
+              placeholder="Auto-filled from your chapter selection. Edit to add extra topics."
             ></textarea>
             <p className="mt-2 text-sm text-gray-500">
-              Optional: Separate multiple topics with commas
+              Filled automatically from chapter names when you pick a range (or all chapters for final exams). You can add more topics separated by commas.
             </p>
           </div>
 
@@ -511,7 +580,7 @@ function GenerateExamContent() {
                 <input 
                   type="checkbox" 
                   name="usePastPaperIntelligence"
-                  checked={formData.usePastPaperIntelligence || false}
+                  checked={formData.usePastPaperIntelligence ?? true}
                   onChange={handleChange}
                   className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500" 
                 />
@@ -634,6 +703,7 @@ function GenerateExamContent() {
             <button
               onClick={() => {
                 setGeneratedExam(null);
+                topicsTouchedRef.current = false;
                 setFormData({
                   patternId: '',
                   subject: '',

@@ -190,11 +190,18 @@ class ApiClient {
     });
   }
 
+  async reprocessDocument(id: string) {
+    return this.request<ApiResponse>(`/documents/${id}/reprocess`, {
+      method: 'POST',
+    });
+  }
+
   async getChapters(subject: string) {
     return this.request<ApiResponse>(`/documents/chapters?subject=${subject}`);
   }
 
   // Exam endpoints
+  /** @deprecated Use generate-with-documents flow; server returns 410 Gone */
   async generateExam(data: {
     subject: string;
     examType: string;
@@ -313,6 +320,12 @@ class ApiClient {
 
   async deleteAdminContent(id: string) {
     return this.request<ApiResponse>(`/admin/content/${id}`, { method: 'DELETE' });
+  }
+
+  async reprocessAdminContent(id: string) {
+    return this.request<ApiResponse>(`/admin/content/${id}/reprocess`, {
+      method: 'POST',
+    });
   }
 
   // AI Exam Assistant endpoints

@@ -418,8 +418,23 @@ export default function StudentChatPage() {
         subject: currentSession?.subject !== 'General' ? currentSession?.subject : undefined,
       });
 
-      const botContent = (resp as any).response || (resp as any).message
+      const toolUsed = (resp as any).tool_used as string | undefined;
+      let botContent = (resp as any).response || (resp as any).message
         || "Sorry, I didn't get a response. Please try again!";
+      if (
+        toolUsed === 'math_solver_tool' &&
+        !(resp as any).response &&
+        (resp as any).data?.solution
+      ) {
+        const sol = (resp as any).data.solution;
+        const steps = (sol.steps || []) as string[];
+        botContent = [
+          sol.method ? `**Method:** ${sol.method}` : '',
+          steps.length ? `**Steps:**\n${steps.map((s: string, i: number) => `${i + 1}. ${s}`).join('\n')}` : '',
+          sol.answer ? `**Answer:** ${sol.answer}` : '',
+          sol.concept || '',
+        ].filter(Boolean).join('\n\n');
+      }
 
       // Build PastPaperCard if the tool returned structured questions
       let card: PastPaperCardProps | undefined;
