@@ -248,6 +248,53 @@
 .dark-portal .exam-generating-modal .text-gray-900 { color: #ffffff !important; }
 .dark-portal .exam-generating-modal .text-gray-600 { color: #CBD5E1 !important; }
 
+/* AI Exam Assistant chat (teacher dark-portal) */
+.dark-portal .exam-assistant-panel {
+  background-color: #1A1F2E !important;
+  border-color: #2A2F3E !important;
+}
+.dark-portal .exam-assistant-context {
+  background-color: #0F1117 !important;
+  border-color: #2A2F3E !important;
+  color: #CBD5E1 !important;
+}
+.dark-portal .exam-assistant-bubble {
+  background-color: #232938 !important;
+  color: #e2e8f0 !important;
+}
+.dark-portal .exam-assistant-bubble .text-gray-700 {
+  color: #CBD5E1 !important;
+}
+.dark-portal .exam-assistant-suggestion {
+  background-color: rgba(59, 130, 246, 0.15) !important;
+  color: #93c5fd !important;
+}
+.dark-portal .exam-assistant-suggestion:hover {
+  background-color: rgba(59, 130, 246, 0.25) !important;
+}
+.dark-portal .exam-assistant-input {
+  background-color: #0F1117 !important;
+  border-color: #2A2F3E !important;
+  color: #e2e8f0 !important;
+}
+.dark-portal .exam-assistant-chips {
+  background-color: rgba(59, 130, 246, 0.12) !important;
+  border-color: #3b82f6 !important;
+}
+.dark-portal .exam-assistant-chips .text-blue-900 {
+  color: #93c5fd !important;
+}
+.dark-portal .exam-assistant-chip-input {
+  background-color: #0F1117 !important;
+  border-color: #2A2F3E !important;
+  color: #e2e8f0 !important;
+}
+.dark-portal .exam-assistant-resolved-tag {
+  background-color: #232938 !important;
+  border-color: #3b82f6 !important;
+  color: #93c5fd !important;
+}
+
 /* ══════════════════════════════════════════════════════════════════════════════
    END DARK PORTAL THEME
    ══════════════════════════════════════════════════════════════════════════════ */

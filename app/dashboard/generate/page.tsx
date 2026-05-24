@@ -756,11 +756,20 @@ function GenerateExamContent() {
 
 
       {/* AI Exam Assistant */}
-      <AIExamAssistant 
-        context={{
-          subject: formData.subject,
-          class: formData.class,
-          examType: formData.examType
+      <AIExamAssistant
+        formHints={{
+          subject: formData.subject || undefined,
+          class: formData.class || undefined,
+          examType: formData.examType || undefined,
+          patternId: formData.patternId || undefined,
+          section: formData.section || undefined,
+          chapterStart: formData.chapterStart
+            ? parseInt(formData.chapterStart, 10)
+            : undefined,
+          chapterEnd: formData.chapterEnd
+            ? parseInt(formData.chapterEnd, 10)
+            : undefined,
+          topics: resolveTopicsForSubmit(),
         }}
         onExamGenerated={(examData) => {
           // Handle exam generated via chat (files are base64 encoded)

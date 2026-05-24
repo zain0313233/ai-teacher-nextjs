@@ -336,10 +336,35 @@ class ApiClient {
   }
 
   // AI Exam Assistant endpoints
+  async prepareAssistantExam(message: string, context?: Record<string, unknown>) {
+    return this.request<ApiResponse & {
+      is_exam_request?: boolean;
+      action?: 'needs_input' | 'ready' | 'skip';
+      missing?: string[];
+      resolved?: Record<string, unknown>;
+      prompt?: string;
+      options?: {
+        subjects?: string[];
+        examTypes?: string[];
+        sections?: string[];
+        chapters?: Array<{ number: number; name: string }>;
+      };
+    }>('/exam-assistant/prepare', {
+      method: 'POST',
+      body: JSON.stringify({ message, context }),
+    });
+  }
+
   async chatWithAssistant(message: string, context?: {
+    confirmed?: boolean;
     subject?: string;
     class?: string;
     examType?: string;
+    patternId?: string;
+    section?: string;
+    chapterStart?: number | string | null;
+    chapterEnd?: number | string | null;
+    topics?: string[];
     board?: string;
     level?: string;
     group?: string;
