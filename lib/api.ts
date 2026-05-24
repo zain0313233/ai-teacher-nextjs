@@ -197,7 +197,7 @@ class ApiClient {
   }
 
   async getChapters(subject: string) {
-    return this.request<ApiResponse>(`/documents/chapters?subject=${subject}`);
+    return this.request<ApiResponse>(`/documents/chapters?subject=${encodeURIComponent(subject)}`);
   }
 
   // Exam endpoints
@@ -301,10 +301,17 @@ class ApiClient {
     });
   }
 
-  async createPatternWithAI(prompt: string) {
-    return this.request<ApiResponse>('/patterns/create-with-ai', {
+  async previewPatternWithAI(prompt: string) {
+    return this.request<ApiResponse>('/patterns/preview-with-ai', {
       method: 'POST',
       body: JSON.stringify({ prompt }),
+    });
+  }
+
+  async createPatternWithAI(prompt: string, save = true) {
+    return this.request<ApiResponse>('/patterns/create-with-ai', {
+      method: 'POST',
+      body: JSON.stringify({ prompt, save }),
     });
   }
 
