@@ -1,27 +1,68 @@
 'use client';
 
-import { Sparkles, Loader2 } from 'lucide-react';
-import { useState, Suspense, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { Sparkles, Loader2, CheckCircle2, Download } from 'lucide-react';
+import { useState, Suspense, useEffect, useRef } from 'react';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { api } from '@/lib/api';
 import { toast } from 'sonner';
 import { AIExamAssistant } from '@/components/AIExamAssistant';
 
+type ChapterOption = { number: number; name: string };
+
+function buildTopicsFromChapters(
+  chapters: ChapterOption[],
+  chapterStart: string,
+  chapterEnd: string,
+  examType: string,
+): string {
+  if (!chapters.length) return '';
+
+  if (examType === 'final') {
+    return chapters
+      .map((ch) => `Chapter ${ch.number}: ${ch.name}`)
+      .join(', ');
+  }
+
+  const start = parseInt(chapterStart, 10);
+  const end = parseInt(chapterEnd, 10);
+  if (!chapterStart || !chapterEnd || Number.isNaN(start) || Number.isNaN(end)) {
+    return '';
+  }
+
+  return chapters
+    .filter((ch) => ch.number >= start && ch.number <= end)
+    .map((ch) => `Chapter ${ch.number}: ${ch.name}`)
+    .join(', ');
+}
+
+function triggerBrowserDownload(fileUrl: string, fileName: string) {
+  const link = document.createElement('a');
+  link.href = fileUrl;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
 function GenerateExamContent() {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const preselectedPattern = searchParams.get('pattern');
+  const basePath = pathname.startsWith('/teacher') ? '/teacher' : '/dashboard';
   
   const [patterns, setPatterns] = useState<any[]>([]);
   const [chapters, setChapters] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingChapters, setLoadingChapters] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const topicsTouchedRef = useRef(false);
   
   // New: Generated exam state
   const [generatedExam, setGeneratedExam] = useState<{
     fileUrl: string;
     fileName: string;
+    examId?: string;
     examData: any;
   } | null>(null);
   
@@ -46,11 +87,28 @@ function GenerateExamContent() {
 
   useEffect(() => {
     if (formData.subject) {
+      topicsTouchedRef.current = false;
       loadChapters(formData.subject);
     } else {
       setChapters([]);
     }
   }, [formData.subject]);
+
+  // Auto-fill topics from selected chapter range (unless user edited the field)
+  useEffect(() => {
+    if (topicsTouchedRef.current) return;
+    const autoTopics = buildTopicsFromChapters(
+      chapters,
+      formData.chapterStart,
+      formData.chapterEnd,
+      formData.examType,
+    );
+    if (autoTopics) {
+      setFormData((prev) =>
+        prev.topics === autoTopics ? prev : { ...prev, topics: autoTopics },
+      );
+    }
+  }, [chapters, formData.chapterStart, formData.chapterEnd, formData.examType]);
 
   const loadPatterns = async () => {
     try {
@@ -69,20 +127,23 @@ function GenerateExamContent() {
   const loadChapters = async (subject: string) => {
     setLoadingChapters(true);
     try {
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
-      const response = await fetch(`${API_URL}/documents/chapters?subject=${subject}`, {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('accessToken')}`
-        }
-      });
-      
-      if (!response.ok) throw new Error('Failed to load chapters');
-      
-      const data = await response.json();
-      
-      if (data.documentsFound && data.chapters.length > 0) {
-        setChapters(data.chapters);
-        toast.success(`Found ${data.totalChapters} chapters`);
+      const data = await api.getChapters(subject);
+      const chaptersList = Array.isArray(data?.chapters) ? data.chapters : [];
+      const normalized = chaptersList
+        .map((ch: Record<string, unknown>) => {
+          const number = ch.number ?? ch.chapterNumber ?? ch.chapter_number;
+          const name = ch.name ?? ch.chapterName ?? ch.chapter_name;
+          if (number == null || !name) return null;
+          const chapterNumber = typeof number === 'number' ? number : parseInt(String(number), 10);
+          if (Number.isNaN(chapterNumber)) return null;
+          return { number: chapterNumber, name: String(name) };
+        })
+        .filter(Boolean) as ChapterOption[];
+
+      if (normalized.length > 0) {
+        setChapters(normalized);
+        const total = data.totalChapters ?? data.total_chapters ?? normalized.length;
+        toast.success(`Found ${total} chapters`);
       } else {
         setChapters([]);
         toast.info('No chapters found. Please upload a textbook for this subject first.');
@@ -90,6 +151,7 @@ function GenerateExamContent() {
     } catch (error: any) {
       console.error('Failed to load chapters:', error);
       setChapters([]);
+      toast.error(error.message || 'Failed to load chapters');
     } finally {
       setLoadingChapters(false);
     }
@@ -97,6 +159,10 @@ function GenerateExamContent() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
+
+    if (name === 'topics') {
+      topicsTouchedRef.current = true;
+    }
     
     if (type === 'checkbox') {
       const checked = (e.target as HTMLInputElement).checked;
@@ -104,6 +170,18 @@ function GenerateExamContent() {
     } else {
       setFormData(prev => ({ ...prev, [name]: value }));
     }
+  };
+
+  const resolveTopicsForSubmit = (): string[] => {
+    const manual = formData.topics.split(',').map((t) => t.trim()).filter(Boolean);
+    if (manual.length > 0) return manual;
+    const auto = buildTopicsFromChapters(
+      chapters,
+      formData.chapterStart,
+      formData.chapterEnd,
+      formData.examType,
+    );
+    return auto.split(',').map((t) => t.trim()).filter(Boolean);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -157,7 +235,7 @@ function GenerateExamContent() {
         },
         includeAnswerKeyLayout: formData.includeAnswerKeyLayout,
         timeAllowed: formData.timeAllowed,
-        topics: formData.topics.split(',').map(t => t.trim()).filter(t => t),
+        topics: resolveTopicsForSubmit(),
         usePastPaperIntelligence: formData.usePastPaperIntelligence,  // NEW!
         generationMode: formData.generationMode  // NEW!
       };
@@ -174,12 +252,34 @@ function GenerateExamContent() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to generate exam');
+        let message = 'Failed to generate exam';
+        try {
+          const errBody = await response.json();
+          message = errBody.message || errBody.detail || message;
+        } catch {
+          /* non-JSON error body */
+        }
+        throw new Error(message);
       }
 
       // Get the blob and create a URL for it
       const blob = await response.blob();
+
+      if (blob.size < 500) {
+        const text = await blob.text();
+        try {
+          const errBody = JSON.parse(text);
+          throw new Error(errBody.message || errBody.detail || 'Generation returned an empty file');
+        } catch (parseErr: any) {
+          if (parseErr?.message && !parseErr.message.includes('JSON')) {
+            throw parseErr;
+          }
+          throw new Error('Generation returned an empty or invalid file');
+        }
+      }
+
       const contentDisposition = response.headers.get('content-disposition');
+      const examId = response.headers.get('x-exam-id') || undefined;
       
       // Extract filename from header, or build a descriptive one from form data
       const buildFallbackName = () => {
@@ -203,15 +303,14 @@ function GenerateExamContent() {
       setGeneratedExam({
         fileUrl,
         fileName: filename,
-        examData: requestData
+        examId,
+        examData: requestData,
       });
 
-      toast.success('Exam generated successfully!');
+      triggerBrowserDownload(fileUrl, filename);
+      toast.success('Exam generated! Download started — scroll up to see details.');
       
-      // Scroll to results section
-      setTimeout(() => {
-        document.getElementById('exam-results')?.scrollIntoView({ behavior: 'smooth' });
-      }, 100);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
 
     } catch (error: any) {
       console.error('Failed to generate exam:', error);
@@ -233,12 +332,68 @@ function GenerateExamContent() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="max-w-4xl mx-auto space-y-8 relative">
+      {generating && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="exam-generating-modal rounded-2xl shadow-2xl p-8 max-w-md mx-4 text-center border border-gray-200 bg-white">
+            <Loader2 className="w-12 h-12 animate-spin text-blue-600 mx-auto mb-4" />
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">Generating your exam…</h3>
+            <p className="text-gray-600 text-sm">
+              AI is writing questions from your textbook. This can take 2–5 minutes — please keep this tab open.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div>
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Generate Exam</h1>
         <p className="text-gray-600">Create a custom exam paper based on your teaching materials</p>
       </div>
+
+      {generatedExam && (
+        <div id="exam-results" className="exam-results-panel rounded-xl shadow-lg border-2 border-green-500/40 p-6 sm:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
+            <div className="w-14 h-14 bg-green-500/20 rounded-full flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-8 h-8 text-green-500" />
+            </div>
+            <div className="flex-1">
+              <h2 className="text-2xl font-bold text-gray-900">Exam ready!</h2>
+              <p className="text-gray-600 mt-1">
+                <span className="font-medium text-gray-900">{generatedExam.fileName}</span>
+                {generatedExam.examId && (
+                  <span className="text-gray-500 text-sm ml-2">· saved to history</span>
+                )}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3">
+            <a
+              href={generatedExam.fileUrl}
+              download={generatedExam.fileName}
+              className="flex-1 inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors font-medium"
+            >
+              <Download className="w-5 h-5" />
+              Download Exam (DOCX)
+            </a>
+            <button
+              type="button"
+              onClick={() => router.push(`${basePath}/history`)}
+              className="px-6 py-3 border-2 border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition-colors font-medium"
+            >
+              View in History
+            </button>
+            <button
+              type="button"
+              onClick={() => setGeneratedExam(null)}
+              className="px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg hover:border-gray-400 transition-colors"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
@@ -456,10 +611,10 @@ function GenerateExamContent() {
               onChange={handleChange}
               rows={3}
               className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
-              placeholder="e.g., Thermodynamics, Newton's Laws, Energy Conservation..."
+              placeholder="Auto-filled from your chapter selection. Edit to add extra topics."
             ></textarea>
             <p className="mt-2 text-sm text-gray-500">
-              Optional: Separate multiple topics with commas
+              Filled automatically from chapter names when you pick a range (or all chapters for final exams). You can add more topics separated by commas.
             </p>
           </div>
 
@@ -511,7 +666,7 @@ function GenerateExamContent() {
                 <input 
                   type="checkbox" 
                   name="usePastPaperIntelligence"
-                  checked={formData.usePastPaperIntelligence || false}
+                  checked={formData.usePastPaperIntelligence ?? true}
                   onChange={handleChange}
                   className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500" 
                 />
@@ -590,7 +745,7 @@ function GenerateExamContent() {
             </button>
             <button
               type="button"
-              onClick={() => router.push('/dashboard')}
+              onClick={() => router.push(basePath)}
               className="px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg hover:border-gray-400 transition-colors"
             >
               Cancel
@@ -599,76 +754,22 @@ function GenerateExamContent() {
         </div>
       </form>
 
-      {/* Generated Exam Results */}
-      {generatedExam && (
-        <div id="exam-results" className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-          <div className="text-center mb-6">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Sparkles className="w-8 h-8 text-green-600" />
-            </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Exam Generated Successfully!</h2>
-            <p className="text-gray-600">Your exam is ready to download</p>
-          </div>
-
-          <div className="bg-gray-50 rounded-lg p-6 mb-6">
-            <div className="grid md:grid-cols-2 gap-4 text-center">
-              <div>
-                <p className="text-sm text-gray-600 mb-1">File Name</p>
-                <p className="font-semibold text-gray-900">{generatedExam.fileName}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600 mb-1">Format</p>
-                <p className="font-semibold text-gray-900">DOCX</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex gap-4">
-            <a
-              href={generatedExam.fileUrl}
-              download={generatedExam.fileName}
-              className="flex-1 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors text-center"
-            >
-              Download Exam
-            </a>
-            <button
-              onClick={() => {
-                setGeneratedExam(null);
-                setFormData({
-                  patternId: '',
-                  subject: '',
-                  class: '',
-                  section: '',
-                  examType: '',
-                  chapterStart: '',
-                  chapterEnd: '',
-                  includeAnswerKeyLayout: false,
-                  timeAllowed: '2 Hours',
-                  topics: '',
-                  usePastPaperIntelligence: true,
-                  generationMode: 'smart'
-                });
-              }}
-              className="px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg hover:border-gray-400 transition-colors"
-            >
-              Generate Another
-            </button>
-            <button
-              onClick={() => router.push('/dashboard/history')}
-              className="px-6 py-3 border-2 border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
-            >
-              View History
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* AI Exam Assistant */}
-      <AIExamAssistant 
-        context={{
-          subject: formData.subject,
-          class: formData.class,
-          examType: formData.examType
+      <AIExamAssistant
+        formHints={{
+          subject: formData.subject || undefined,
+          class: formData.class || undefined,
+          examType: formData.examType || undefined,
+          patternId: formData.patternId || undefined,
+          section: formData.section || undefined,
+          chapterStart: formData.chapterStart
+            ? parseInt(formData.chapterStart, 10)
+            : undefined,
+          chapterEnd: formData.chapterEnd
+            ? parseInt(formData.chapterEnd, 10)
+            : undefined,
+          topics: resolveTopicsForSubmit(),
         }}
         onExamGenerated={(examData) => {
           // Handle exam generated via chat (files are base64 encoded)
@@ -688,15 +789,12 @@ function GenerateExamContent() {
             setGeneratedExam({
               fileUrl,
               fileName: file.filename,
-              examData: examData.exam_preview
+              examData: examData.exam_preview,
             });
-            
-            toast.success('Exam generated via AI Assistant!');
-            
-            // Scroll to results
-            setTimeout(() => {
-              document.getElementById('exam-results')?.scrollIntoView({ behavior: 'smooth' });
-            }, 100);
+
+            triggerBrowserDownload(fileUrl, file.filename);
+            toast.success('Exam generated! Download started.');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
           }
         }}
       />

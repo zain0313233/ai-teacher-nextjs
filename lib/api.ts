@@ -190,11 +190,18 @@ class ApiClient {
     });
   }
 
+  async reprocessDocument(id: string) {
+    return this.request<ApiResponse>(`/documents/${id}/reprocess`, {
+      method: 'POST',
+    });
+  }
+
   async getChapters(subject: string) {
-    return this.request<ApiResponse>(`/documents/chapters?subject=${subject}`);
+    return this.request<ApiResponse>(`/documents/chapters?subject=${encodeURIComponent(subject)}`);
   }
 
   // Exam endpoints
+  /** @deprecated Use generate-with-documents flow; server returns 410 Gone */
   async generateExam(data: {
     subject: string;
     examType: string;
@@ -294,10 +301,17 @@ class ApiClient {
     });
   }
 
-  async createPatternWithAI(prompt: string) {
-    return this.request<ApiResponse>('/patterns/create-with-ai', {
+  async previewPatternWithAI(prompt: string) {
+    return this.request<ApiResponse>('/patterns/preview-with-ai', {
       method: 'POST',
       body: JSON.stringify({ prompt }),
+    });
+  }
+
+  async createPatternWithAI(prompt: string, save = true) {
+    return this.request<ApiResponse>('/patterns/create-with-ai', {
+      method: 'POST',
+      body: JSON.stringify({ prompt, save }),
     });
   }
 
@@ -315,11 +329,42 @@ class ApiClient {
     return this.request<ApiResponse>(`/admin/content/${id}`, { method: 'DELETE' });
   }
 
+  async reprocessAdminContent(id: string) {
+    return this.request<ApiResponse>(`/admin/content/${id}/reprocess`, {
+      method: 'POST',
+    });
+  }
+
   // AI Exam Assistant endpoints
+  async prepareAssistantExam(message: string, context?: Record<string, unknown>) {
+    return this.request<ApiResponse & {
+      is_exam_request?: boolean;
+      action?: 'needs_input' | 'ready' | 'skip';
+      missing?: string[];
+      resolved?: Record<string, unknown>;
+      prompt?: string;
+      options?: {
+        subjects?: string[];
+        examTypes?: string[];
+        sections?: string[];
+        chapters?: Array<{ number: number; name: string }>;
+      };
+    }>('/exam-assistant/prepare', {
+      method: 'POST',
+      body: JSON.stringify({ message, context }),
+    });
+  }
+
   async chatWithAssistant(message: string, context?: {
+    confirmed?: boolean;
     subject?: string;
     class?: string;
     examType?: string;
+    patternId?: string;
+    section?: string;
+    chapterStart?: number | string | null;
+    chapterEnd?: number | string | null;
+    topics?: string[];
     board?: string;
     level?: string;
     group?: string;
