@@ -306,7 +306,7 @@ I'll use your **profile board** and pick the right **paper pattern** automatical
         resolved: (prep.resolved || {}) as Partial<ChipDraft>,
         options: {
           subjects: prep.options?.subjects || [],
-          classes: prep.options?.classes || [],
+          classes: (prep.options as any)?.classes || [],
           examTypes: prep.options?.examTypes || ['mid-term', 'final', 'quiz', 'practice'],
           sections: prep.options?.sections || ['A', 'B', 'C', 'D'],
           chapters: prep.options?.chapters || [],
