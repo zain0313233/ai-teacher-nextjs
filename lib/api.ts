@@ -385,6 +385,43 @@ class ApiClient {
       method: 'DELETE',
     });
   }
+
+  // ── Chat Sessions (Ustaad AI persistence) ─────────────────────────────────
+
+  async getChatSessions() {
+    return this.request<ApiResponse>('/chat/sessions');
+  }
+
+  async createChatSession(data?: { title?: string; subject?: string; context?: Record<string, any> }) {
+    return this.request<ApiResponse>('/chat/sessions', {
+      method: 'POST',
+      body: JSON.stringify(data || {}),
+    });
+  }
+
+  async getChatSession(sessionId: string) {
+    return this.request<ApiResponse>(`/chat/sessions/${sessionId}`);
+  }
+
+  async sendChatMessage(sessionId: string, role: string, content: string, metadata?: Record<string, any>) {
+    return this.request<ApiResponse>(`/chat/sessions/${sessionId}/messages`, {
+      method: 'POST',
+      body: JSON.stringify({ role, content, metadata }),
+    });
+  }
+
+  async updateChatSession(sessionId: string, title: string) {
+    return this.request<ApiResponse>(`/chat/sessions/${sessionId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ title }),
+    });
+  }
+
+  async deleteChatSession(sessionId: string) {
+    return this.request<ApiResponse>(`/chat/sessions/${sessionId}`, {
+      method: 'DELETE',
+    });
+  }
 }
 
 export const api = new ApiClient();

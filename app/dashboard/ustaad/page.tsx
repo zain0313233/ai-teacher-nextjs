@@ -344,15 +344,17 @@ function UstaadIcon({ size = 24 }: { size?: number }) {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 export default function StudentChatPage() {
   const router = useRouter();
+  const [userName, setUserName] = useState<string>('Student');
   const [onboardingDone, setOnboardingDone] = useState(false);
   const [level,   setLevel]   = useState<Level>('matric');
   const [group,   setGroup]   = useState<FscGroup>('pre-medical');
   const [grade,   setGrade]   = useState<number>(10);
   const [board,   setBoard]   = useState<string>('Punjab Board');
-  const [sessions, setSessions]   = useState<Session[]>(DEMO_SESSIONS);
-  const [activeId, setActiveId]   = useState<string | null>('s1');
+  const [sessions, setSessions]   = useState<Session[]>([]);
+  const [activeId, setActiveId]   = useState<string | null>(null);
   const [isTyping, setIsTyping]   = useState(false);
   const [mobileSb, setMobileSb]   = useState(false);
+  const [sessionsLoaded, setSessionsLoaded] = useState(false);
 
   const bottomRef  = useRef<HTMLDivElement>(null);
 
@@ -362,29 +364,117 @@ export default function StudentChatPage() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [active?.messages.length, isTyping]);
 
+  // Fetch user name, student info, and load chat sessions from DB
+  useEffect(() => {
+    api.getProfile().then((res: any) => {
+      if (res?.user?.name) setUserName(res.user.name);
+      else if (res?.name) setUserName(res.name);
+    }).catch(() => {});
+
+    const stored = localStorage.getItem('ustaad_student_info');
+    if (stored) {
+      try {
+        const info = JSON.parse(stored);
+        setLevel(info.level || 'matric');
+        setGroup(info.group || 'science');
+        setGrade(info.grade || 9);
+        setBoard(info.board || 'Punjab Board');
+        setOnboardingDone(true);
+      } catch { /* ignore */ }
+    }
+
+    // Load sessions from database
+    api.getChatSessions().then((res: any) => {
+      const dbSessions = (res?.sessions || []).map((s: any) => ({
+        id: s.id,
+        subject: s.subject || 'General',
+        preview: s.title && s.title !== 'New Chat' ? s.title : (s.messages?.[0]?.content?.slice(0, 60) || 'New Chat'),
+        date: new Date(s.updatedAt || s.createdAt),
+        messages: [],
+      }));
+      setSessions(dbSessions);
+      if (dbSessions.length > 0) {
+        setActiveId(dbSessions[0].id);
+        // Load messages for the most recent session
+        api.getChatSession(dbSessions[0].id).then((r: any) => {
+          const msgs = (r?.session?.messages || []).map((m: any) => ({
+            id: m.id,
+            role: m.role,
+            content: m.content,
+            ts: new Date(m.createdAt),
+          }));
+          setSessions(prev => prev.map(s =>
+            s.id === dbSessions[0].id ? { ...s, messages: msgs } : s
+          ));
+        }).catch(() => {});
+      }
+      setSessionsLoaded(true);
+    }).catch(() => {
+      setSessionsLoaded(true);
+    });
+  }, []);
+
+  // Load messages when switching sessions
+  useEffect(() => {
+    if (!activeId || !sessionsLoaded) return;
+    const session = sessions.find(s => s.id === activeId);
+    if (session && session.messages.length === 0) {
+      api.getChatSession(activeId).then((r: any) => {
+        const msgs = (r?.session?.messages || []).map((m: any) => ({
+          id: m.id,
+          role: m.role,
+          content: m.content,
+          ts: new Date(m.createdAt),
+        }));
+        setSessions(prev => prev.map(s =>
+          s.id === activeId ? { ...s, messages: msgs } : s
+        ));
+      }).catch(() => {});
+    }
+  }, [activeId, sessionsLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleOnboardingComplete = (data: OnboardingResult) => {
     setLevel(data.level as Level);
     setGroup(data.group as FscGroup);
     setGrade(data.grade);
     setBoard(data.board);
     setOnboardingDone(true);
+    localStorage.setItem('ustaad_student_info', JSON.stringify(data));
     if (data.starterPrompt) {
       setTimeout(() => sendMessage(data.starterPrompt!), 100);
     }
   };
 
-  const startNew = () => {
-    const id = `n${Date.now()}`;
+  const startNew = async () => {
     const welcome = level === 'matric'
       ? 'السلام علیکم! 👋 I\'m **Ustaad** — your Matric study companion. Ask me anything about your syllabus, past papers, or concepts!'
       : `السلام علیکم! 👋 I\'m **Ustaad** — ready for your FSc **${GROUP_LABEL[group]}** studies. What topic shall we tackle today?`;
-    setSessions(prev => [{
-      id, subject: 'General', preview: 'New conversation',
-      date: new Date(),
-      messages: [{ id: `${id}w`, role: 'assistant', content: welcome, ts: new Date() }],
-    }, ...prev]);
-    setActiveId(id);
-    setMobileSb(false);
+
+    try {
+      const res = await api.createChatSession({ title: 'New Chat', context: { level, group, grade, board } }) as any;
+      const newId = res.session.id;
+
+      setSessions(prev => [{
+        id: newId, subject: 'General', preview: 'New conversation',
+        date: new Date(),
+        messages: [{ id: `${newId}w`, role: 'assistant', content: welcome, ts: new Date() }],
+      }, ...prev]);
+      setActiveId(newId);
+      setMobileSb(false);
+
+      // Save welcome message to DB
+      api.sendChatMessage(newId, 'assistant', welcome).catch(() => {});
+    } catch {
+      // Fallback to local-only if API fails
+      const id = `n${Date.now()}`;
+      setSessions(prev => [{
+        id, subject: 'General', preview: 'New conversation',
+        date: new Date(),
+        messages: [{ id: `${id}w`, role: 'assistant', content: welcome, ts: new Date() }],
+      }, ...prev]);
+      setActiveId(id);
+      setMobileSb(false);
+    }
   };
 
   const sendMessage = async (text: string) => {
@@ -392,7 +482,12 @@ export default function StudentChatPage() {
 
     let tid = activeId;
     if (!tid) {
-      tid = `n${Date.now()}`;
+      try {
+        const res = await api.createChatSession({ title: text.slice(0, 80), context: { level, group, grade, board } }) as any;
+        tid = res.session.id;
+      } catch {
+        tid = `n${Date.now()}`;
+      }
       setSessions(prev => [{
         id: tid!, subject: 'General', preview: text.slice(0, 60),
         date: new Date(), messages: [],
@@ -407,6 +502,11 @@ export default function StudentChatPage() {
         : s
     ));
     setIsTyping(true);
+
+    // Persist user message to DB (fire and forget)
+    if (tid && !tid.startsWith('n')) {
+      api.sendChatMessage(tid, 'user', text).catch(() => {});
+    }
 
     try {
       const currentSession = sessions.find(s => s.id === tid);
@@ -474,6 +574,11 @@ export default function StudentChatPage() {
       setSessions(prev => prev.map(s =>
         s.id === tid ? { ...s, messages: [...s.messages, botMsg] } : s
       ));
+
+      // Persist assistant response to DB
+      if (tid && !tid.startsWith('n')) {
+        api.sendChatMessage(tid, 'assistant', botContent).catch(() => {});
+      }
     } catch {
       const errMsg: ChatMsg = {
         id: `e${Date.now()}`, role: 'assistant',
@@ -491,8 +596,9 @@ export default function StudentChatPage() {
   if (!onboardingDone) {
     return (
       <ChatOnboarding
-        studentName="Ali Khan"
+        studentName={userName}
         onComplete={handleOnboardingComplete}
+        skipToFinish
       />
     );
   }
@@ -511,9 +617,10 @@ export default function StudentChatPage() {
         onDeleteSession={(id) => {
           setSessions(prev => prev.filter(s => s.id !== id));
           if (activeId === id) setActiveId(null);
+          if (!id.startsWith('n')) api.deleteChatSession(id).catch(() => {});
         }}
         student={{
-          name: 'Ali Khan',
+          name: userName,
           level: level as SidebarLevel,
           grade,
           group: group as SidebarGroup,

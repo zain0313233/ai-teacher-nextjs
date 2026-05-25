@@ -201,6 +201,17 @@ export default function Signup() {
       setUserId(res.user.id);
       setOtpEmail(fd.email);
       setShowOtp(true);
+      if (role === 'USER') {
+        const levelMap: Record<string, string> = { matric: 'matric', fsc: 'fsc' };
+        const boardMap: Record<string, string> = { punjab: 'Punjab Board', federal: 'Federal Board', sindh: 'Sindh Board', kpk: 'KPK Board' };
+        const boardVal = fd.educationLevel === 'o_level' ? 'Cambridge' : (boardMap[fd.board.toLowerCase()] || fd.board);
+        localStorage.setItem('ustaad_student_info', JSON.stringify({
+          level: levelMap[fd.educationLevel] || 'matric',
+          grade: parseInt(fd.classGrade) || 9,
+          group: fd.group || 'science',
+          board: boardVal,
+        }));
+      }
     } catch (err: any) {
       setError(err.message || 'Registration failed. Please try again.');
     } finally { setLoading(false); }
