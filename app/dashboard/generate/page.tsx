@@ -771,7 +771,7 @@ function GenerateExamContent() {
             : undefined,
           topics: resolveTopicsForSubmit(),
         }}
-        onExamGenerated={(examData) => {
+        onExamGenerated={(examData: any) => {
           // Handle exam generated via chat (files are base64 encoded)
           if (examData.files && examData.files.length > 0) {
             const file = examData.files[0];

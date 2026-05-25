@@ -321,3 +321,30 @@
 .ustaad-dot            { animation: dotBounce   1.2s ease-in-out infinite; }
 .ustaad-pulse-soft     { animation: pulseSoft   3s   ease-in-out infinite; }
 .ustaad-chip-pulse     { animation: chipPulse   2.8s ease-in-out infinite; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   MARKETING LANDING PAGE — Animations & Polish
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* Smooth scroll behavior for anchor links */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Landing page link hover underline effect */
+.landing-link {
+  position: relative;
+}
+.landing-link::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(to right, #2563eb, #7c3aed);
+  transition: width 0.3s ease;
+}
+.landing-link:hover::after {
+  width: 100%;
+}
