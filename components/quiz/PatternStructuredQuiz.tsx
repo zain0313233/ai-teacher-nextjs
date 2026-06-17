@@ -14,6 +14,7 @@ interface PatternStructuredQuizProps {
   onAnswerChange?: (questionId: string, value: string) => void;
   disabled?: boolean;
   reviewMode?: boolean;
+  blockClipboard?: boolean;
 }
 
 function QuestionInput({
@@ -22,12 +23,14 @@ function QuestionInput({
   onChange,
   disabled,
   reviewMode,
+  blockClipboard = false,
 }: {
   question: PatternQuizQuestion;
   value: string;
   onChange?: (value: string) => void;
   disabled?: boolean;
   reviewMode?: boolean;
+  blockClipboard?: boolean;
 }) {
   if (question.questionType === 'mcq') {
     return (
@@ -81,11 +84,17 @@ function QuestionInput({
   }
 
   const rows = question.questionType === 'long' ? 3 : 2;
+  const blockPaste = (e: React.ClipboardEvent) => {
+    if (blockClipboard) e.preventDefault();
+  };
   return (
     <textarea
       rows={rows}
       value={value}
       onChange={(e) => onChange?.(e.target.value)}
+      onCopy={blockPaste}
+      onCut={blockPaste}
+      onPaste={blockPaste}
       disabled={disabled}
       className="mt-2 w-full bg-white border border-gray-300 text-gray-900 rounded-lg px-3 py-2 text-sm resize-y"
       placeholder="Write your answer..."
@@ -99,6 +108,7 @@ export default function PatternStructuredQuiz({
   onAnswerChange,
   disabled = false,
   reviewMode = false,
+  blockClipboard = false,
 }: PatternStructuredQuizProps) {
   return (
     <div className="space-y-6">
@@ -223,6 +233,7 @@ export default function PatternStructuredQuiz({
                   onChange={(val) => onAnswerChange?.(q.id, val)}
                   disabled={disabled}
                   reviewMode={reviewMode}
+                  blockClipboard={blockClipboard}
                 />
 
                 {reviewMode && q.explanation && (

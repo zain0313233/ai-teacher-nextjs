@@ -52,6 +52,13 @@ function AssignmentStatusBadge({ status }: { status: string }) {
       </span>
     );
   }
+  if (status === 'scheduled') {
+    return (
+      <span className="inline-flex items-center gap-1 text-xs font-medium bg-violet-900/30 text-violet-400 px-2.5 py-1 rounded-full">
+        <CalendarDays className="w-3 h-3" /> Scheduled
+      </span>
+    );
+  }
   if (status === 'submitted') {
     return (
       <span className="inline-flex items-center gap-1 text-xs font-medium bg-emerald-900/30 text-emerald-400 px-2.5 py-1 rounded-full">
@@ -381,7 +388,7 @@ export default function StudentClassDetailPage() {
                         <p className="text-xs text-gray-500 mt-1.5">
                           Ch {a.chapterStart}–{a.chapterEnd} · {a.questionCount} questions ·{' '}
                           {a.assignmentMode === 'timed'
-                            ? `Timed${a.durationMinutes ? ` (${a.durationMinutes} min)` : ''}`
+                            ? `Timed${a.durationMinutes ? ` (${a.durationMinutes} min)` : ''}${a.proctoringEnabled ? ' · Proctored' : ''}`
                             : 'Practice'}
                         </p>
                         {a.dueAt && (
@@ -389,6 +396,11 @@ export default function StudentClassDetailPage() {
                             className={`text-xs mt-1 ${a.isOverdue ? 'text-red-400' : 'text-gray-400'}`}
                           >
                             Due {formatDueDate(a.dueAt)}
+                          </p>
+                        )}
+                        {a.status === 'scheduled' && a.publishAt && (
+                          <p className="text-xs mt-1 text-violet-500">
+                            Opens {formatDueDate(a.publishAt)}
                           </p>
                         )}
                         {a.instructions && (
@@ -412,6 +424,10 @@ export default function StudentClassDetailPage() {
                               </Link>
                             </div>
                           </>
+                        ) : a.status === 'scheduled' ? (
+                          <span className="text-xs text-violet-500 px-4 py-2 rounded-lg border border-violet-800/40 bg-violet-900/20 font-medium">
+                            Not open yet
+                          </span>
                         ) : a.isOverdue ? (
                           <span className="text-xs text-red-400 px-4 py-2 rounded-lg border border-red-800/50 bg-red-900/20 font-medium">
                             Deadline passed

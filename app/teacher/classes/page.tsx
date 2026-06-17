@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Users, Plus, Loader2, Copy, ChevronRight } from 'lucide-react';
 import { api } from '@/lib/api';
+import { BOARD_OPTIONS } from '@/lib/constants/boards';
 
 const SUBJECTS = ['Physics', 'Chemistry', 'Biology', 'Mathematics', 'English', 'Urdu', 'Islamiat', 'Pakistan Studies'];
 
@@ -114,11 +115,15 @@ export default function TeacherClassesPage() {
             </div>
             <div>
               <label className="text-xs text-gray-400 block mb-1">Board</label>
-              <input
+              <select
                 value={form.board}
                 onChange={(e) => setForm({ ...form, board: e.target.value })}
                 className="w-full bg-gray-900 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm"
-              />
+              >
+                {BOARD_OPTIONS.map((b) => (
+                  <option key={b.value} value={b.value}>{b.label}</option>
+                ))}
+              </select>
             </div>
           </div>
           <button

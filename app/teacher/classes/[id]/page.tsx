@@ -6,11 +6,16 @@ import { useParams } from 'next/navigation';
 import {
   ArrowLeft, Users, FileText, FileStack, Sparkles, Loader2,
   BarChart3, Copy, Download, RotateCcw, CheckCircle2, Clock, Target,
-  MessageCircle,
+  MessageCircle, BookMarked, TrendingUp, Cloud,
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import QuestionBankPanel from '@/components/teacher/QuestionBankPanel';
+import ClassroomAnalyticsPanel from '@/components/analytics/ClassroomAnalyticsPanel';
+import OfficialContentPanel from '@/components/content/OfficialContentPanel';
+import { useAssignmentDraft } from '@/lib/hooks/useAssignmentDraft';
+import { BOARD_OPTIONS } from '@/lib/constants/boards';
 
-type Tab = 'students' | 'materials' | 'assign' | 'reports';
+type Tab = 'students' | 'materials' | 'assign' | 'bank' | 'reports' | 'analytics';
 
 export default function TeacherClassDetailPage() {
   const params = useParams();
@@ -40,9 +45,22 @@ export default function TeacherClassDetailPage() {
     assignmentMode: 'practice' as 'practice' | 'timed',
     durationMinutes: 30,
     dueAt: '',
+    publishAt: '',
     patternId: '',
     allowReviewAfterSubmit: true,
+    proctoringEnabled: false,
+    assignSource: 'ai' as 'ai' | 'bank',
   });
+  const [selectedBankItemIds, setSelectedBankItemIds] = useState<string[]>([]);
+  const [showDraftBanner, setShowDraftBanner] = useState(false);
+
+  const {
+    draftSavedAt,
+    hasStoredDraft,
+    saveDraftDebounced,
+    loadDraft,
+    clearDraft,
+  } = useAssignmentDraft(id);
 
   const selectedPattern = patterns.find((p) => p.id === assignForm.patternId);
 
@@ -51,7 +69,8 @@ export default function TeacherClassDetailPage() {
     0,
   ) ?? 0;
 
-  const usingPattern = Boolean(assignForm.patternId);
+  const usingPattern = Boolean(assignForm.patternId) && assignForm.assignSource === 'ai';
+  const usingBank = assignForm.assignSource === 'bank';
 
   const handleAssignNumberChange = (
     field: 'chapterStart' | 'chapterEnd' | 'questionCount' | 'durationMinutes',
@@ -65,17 +84,28 @@ export default function TeacherClassDetailPage() {
 
   const load = useCallback(async () => {
     try {
-      const [classRes, docs, papers, patternList] = await Promise.all([
-        api.getTeacherClassroom(id),
+      const classRes = await api.getTeacherClassroom(id);
+      const [docs, papers, patternList] = await Promise.all([
         api.getDocuments().catch(() => []),
         api.getPastPapers().catch(() => ({ pastPapers: [] })),
-        api.getPatterns().catch(() => []),
+        classRes?.classroom?.subject
+          ? api
+              .getAvailablePatterns(classRes.classroom.subject, {
+                classGrade: classRes.classroom.classGrade,
+                board: classRes.classroom.board,
+              })
+              .catch(() => api.getPatterns().catch(() => []))
+          : api.getPatterns().catch(() => []),
       ]);
       setClassroom(classRes.classroom);
       const docsArr = Array.isArray(docs) ? docs : (docs.documents || []);
       setDocuments(docsArr);
       setPastPapers(papers.pastPapers || []);
-      setPatterns(Array.isArray(patternList) ? patternList : (patternList.patterns || []));
+      setPatterns(
+        Array.isArray(patternList)
+          ? patternList
+          : (patternList.patterns || []),
+      );
       if (classRes.classroom?.subject) {
         setAssignForm((f) => ({ ...f, subject: classRes.classroom.subject }));
       }
@@ -98,6 +128,34 @@ export default function TeacherClassDetailPage() {
   useEffect(() => {
     if (tab === 'reports') loadReports();
   }, [tab, id]);
+
+  useEffect(() => {
+    if (tab === 'assign' && hasStoredDraft) {
+      setShowDraftBanner(true);
+    }
+  }, [tab, hasStoredDraft]);
+
+  useEffect(() => {
+    if (tab !== 'assign') return;
+    const hasContent =
+      assignForm.title.trim() ||
+      assignForm.instructions.trim() ||
+      assignForm.patternId ||
+      assignForm.dueAt ||
+      assignForm.publishAt ||
+      selectedBankItemIds.length > 0;
+    if (!hasContent && !hasStoredDraft) return;
+    saveDraftDebounced(assignForm, selectedBankItemIds);
+  }, [tab, assignForm, selectedBankItemIds, saveDraftDebounced, hasStoredDraft]);
+
+  const handleRestoreDraft = () => {
+    const draft = loadDraft();
+    if (!draft) return;
+    const { selectedBankItemIds: bankIds, savedAt, ...form } = draft;
+    setAssignForm(form);
+    if (bankIds?.length) setSelectedBankItemIds(bankIds);
+    setShowDraftBanner(false);
+  };
 
   const reportSummary = useMemo(() => {
     if (!reports.length) {
@@ -151,30 +209,42 @@ export default function TeacherClassDetailPage() {
 
   const handleAssign = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (assignForm.assignmentMode === 'timed' && assignForm.durationMinutes < 5) {
+    if (usingBank && selectedBankItemIds.length < 1) {
+      alert('Select at least one question from the question bank');
+      return;
+    }
+    if (!usingBank && assignForm.assignmentMode === 'timed' && assignForm.durationMinutes < 5) {
       alert('Timed quizzes need at least 5 minutes');
       return;
     }
-    if (!usingPattern && assignForm.questionCount < 1) {
+    if (!usingBank && !usingPattern && assignForm.questionCount < 1) {
       alert('Enter at least 1 question');
       return;
     }
-    if (usingPattern && patternQuestionTotal < 1) {
+    if (!usingBank && usingPattern && patternQuestionTotal < 1) {
       alert('Selected paper pattern has no questions');
       return;
     }
     setAssigning(true);
     try {
+      const { assignSource, patternId, dueAt, publishAt, ...rest } = assignForm;
       await api.createClassAssignment(id, {
-        ...assignForm,
-        patternId: assignForm.patternId || undefined,
-        dueAt: assignForm.dueAt ? new Date(assignForm.dueAt).toISOString() : undefined,
+        ...rest,
+        source: assignSource,
+        bankItemIds: usingBank ? selectedBankItemIds : undefined,
+        patternId: usingPattern ? patternId : undefined,
+        dueAt: dueAt ? new Date(dueAt).toISOString() : undefined,
+        publishAt: publishAt ? new Date(publishAt).toISOString() : undefined,
         durationMinutes:
           assignForm.assignmentMode === 'timed' ? assignForm.durationMinutes : undefined,
-        questionCount: usingPattern ? undefined : assignForm.questionCount,
-        quizType: usingPattern ? undefined : assignForm.quizType,
+        questionCount: usingPattern || usingBank ? undefined : assignForm.questionCount,
+        quizType: usingPattern || usingBank ? undefined : assignForm.quizType,
+        mode: usingBank ? 'normal' : assignForm.mode,
       });
       setAssignForm((f) => ({ ...f, title: '', instructions: '' }));
+      if (usingBank) setSelectedBankItemIds([]);
+      clearDraft();
+      setShowDraftBanner(false);
       await load();
       alert('Quiz assigned to class!');
     } catch (err: any) {
@@ -225,7 +295,9 @@ export default function TeacherClassDetailPage() {
     { id: 'students', label: 'Students' },
     { id: 'materials', label: 'Materials' },
     { id: 'assign', label: 'Assign Quiz' },
+    { id: 'bank', label: 'Question Bank' },
     { id: 'reports', label: 'Reports' },
+    { id: 'analytics', label: 'Analytics' },
   ];
 
   return (
@@ -257,12 +329,12 @@ export default function TeacherClassDetailPage() {
         </div>
       </div>
 
-      <div className="flex gap-2 border-b border-gray-700/50">
+      <div className="flex gap-2 border-b border-gray-700/50 overflow-x-auto scrollbar-thin pb-px -mx-1 px-1">
         {tabs.map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`px-4 py-2.5 text-sm font-medium rounded-t-lg ${
+            className={`px-4 py-2.5 text-sm font-medium rounded-t-lg whitespace-nowrap shrink-0 ${
               tab === t.id ? 'bg-gray-800 text-white border-b-2 border-emerald-500' : 'text-gray-400'
             }`}
           >
@@ -333,23 +405,105 @@ export default function TeacherClassDetailPage() {
             ) : (
               <ul className="space-y-2">
                 {classroom.materials.map((m: any) => (
-                  <li key={m.id} className="text-sm text-gray-300 flex items-center gap-2">
+                  <li key={m.id} className="text-sm text-gray-300 flex flex-wrap items-center gap-2">
                     {m.document ? <FileText className="w-4 h-4 text-blue-400" /> : <FileStack className="w-4 h-4 text-purple-400" />}
-                    {m.document?.fileName || m.pastPaper?.fileName}
+                    <span className="min-w-0 truncate">{m.document?.fileName || m.pastPaper?.fileName}</span>
                     <span className="text-gray-600 text-xs">{new Date(m.sharedAt).toLocaleDateString()}</span>
                   </li>
                 ))}
               </ul>
             )}
           </div>
+
+          <div className="bg-gray-800/50 border border-gray-700/50 rounded-xl p-5">
+            <OfficialContentPanel
+              variant="picker"
+              classroomId={id}
+              defaultSubject={classroom.subject || assignForm.subject}
+              defaultBoard={classroom.board || ''}
+              onShared={load}
+            />
+          </div>
         </div>
       )}
 
       {tab === 'assign' && (
-        <form onSubmit={handleAssign} className="bg-gray-800/50 border border-gray-700/50 rounded-xl p-6 space-y-4">
+        <form onSubmit={handleAssign} className="bg-gray-800/50 border border-gray-700/50 rounded-xl p-4 sm:p-6 space-y-4 pb-24 sm:pb-6">
           <h2 className="text-white font-semibold flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-emerald-400" /> Assign Quiz to Class
           </h2>
+
+          {showDraftBanner && hasStoredDraft && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg bg-blue-900/30 border border-blue-700/40">
+              <div className="flex items-start gap-2 text-sm text-blue-100">
+                <Cloud className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>
+                  You have a saved assignment draft
+                  {draftSavedAt && (
+                    <> · saved {new Date(draftSavedAt).toLocaleString()}</>
+                  )}
+                </span>
+              </div>
+              <div className="flex gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleRestoreDraft}
+                  className="text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg"
+                >
+                  Restore draft
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { clearDraft(); setShowDraftBanner(false); }}
+                  className="text-xs text-blue-200 hover:text-white px-2"
+                >
+                  Discard
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setAssignForm((f) => ({ ...f, assignSource: 'ai', patternId: '' }))}
+              className={`px-4 py-2 rounded-lg text-sm font-medium border ${
+                assignForm.assignSource === 'ai'
+                  ? 'bg-emerald-600/20 border-emerald-500 text-emerald-300'
+                  : 'border-gray-600 text-gray-400'
+              }`}
+            >
+              Generate with AI
+            </button>
+            <button
+              type="button"
+              onClick={() => setAssignForm((f) => ({ ...f, assignSource: 'bank', patternId: '' }))}
+              className={`px-4 py-2 rounded-lg text-sm font-medium border inline-flex items-center gap-1.5 ${
+                assignForm.assignSource === 'bank'
+                  ? 'bg-emerald-600/20 border-emerald-500 text-emerald-300'
+                  : 'border-gray-600 text-gray-400'
+              }`}
+            >
+              <BookMarked className="w-4 h-4" /> From Question Bank
+            </button>
+          </div>
+
+          {usingBank && (
+            <div className="p-4 rounded-xl bg-gray-900/50 border border-gray-700/50">
+              <p className="text-xs text-gray-400 mb-3">
+                Select questions ({selectedBankItemIds.length} selected). Manage banks in the Question Bank tab.
+              </p>
+              <QuestionBankPanel
+                classroomId={id}
+                subject={assignForm.subject}
+                assignments={classroom.assignments || []}
+                selectionMode
+                selectedItemIds={selectedBankItemIds}
+                onSelectionChange={setSelectedBankItemIds}
+              />
+            </div>
+          )}
+
           <input
             required
             value={assignForm.title}
@@ -363,14 +517,20 @@ export default function TeacherClassDetailPage() {
               <select
                 value={assignForm.patternId}
                 onChange={(e) => setAssignForm({ ...assignForm, patternId: e.target.value })}
-                className="w-full bg-gray-900 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm"
+                disabled={usingBank}
+                className="w-full bg-gray-900 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm disabled:opacity-60"
               >
                 <option value="">None — custom quiz settings</option>
                 {patterns
-                  .filter((p) => !assignForm.subject || p.subject === assignForm.subject)
+                  .filter(
+                    (p) =>
+                      !assignForm.subject ||
+                      p.subject?.toLowerCase() === assignForm.subject.toLowerCase(),
+                  )
                   .map((p) => (
                     <option key={p.id} value={p.id}>
-                      {p.name} ({p.subject} · {p.totalMarks} marks{p.duration ? ` · ${p.duration} min` : ''})
+                      {p.name} ({p.subject} · {p.totalMarks} marks{p.duration ? ` · ${p.duration} min` : ''}
+                      {p.source === 'builtin' ? ' · board template' : ''})
                     </option>
                   ))}
               </select>
@@ -409,13 +569,14 @@ export default function TeacherClassDetailPage() {
             <div>
               <label className="text-xs text-gray-400 block mb-1">
                 Questions {usingPattern && `(from pattern: ${patternQuestionTotal})`}
+                {usingBank && selectedBankItemIds.length > 0 && `(selected: ${selectedBankItemIds.length})`}
               </label>
               <input
                 type="number"
                 min={1}
-                value={usingPattern ? patternQuestionTotal : assignForm.questionCount}
+                value={usingPattern ? patternQuestionTotal : usingBank ? selectedBankItemIds.length : assignForm.questionCount}
                 onChange={(e) => handleAssignNumberChange('questionCount', e.target.value)}
-                disabled={usingPattern}
+                disabled={usingPattern || usingBank}
                 className="w-full bg-gray-900 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm disabled:opacity-60"
               />
             </div>
@@ -423,12 +584,14 @@ export default function TeacherClassDetailPage() {
               <label className="text-xs text-gray-400 block mb-1">Assignment Mode</label>
               <select
                 value={assignForm.assignmentMode}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const mode = e.target.value as 'practice' | 'timed';
                   setAssignForm({
                     ...assignForm,
-                    assignmentMode: e.target.value as 'practice' | 'timed',
-                  })
-                }
+                    assignmentMode: mode,
+                    proctoringEnabled: mode === 'timed' ? assignForm.proctoringEnabled : false,
+                  });
+                }}
                 className="w-full bg-gray-900 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm"
               >
                 <option value="practice">Practice (no timer)</option>
@@ -458,11 +621,23 @@ export default function TeacherClassDetailPage() {
               />
             </div>
             <div>
+              <label className="text-xs text-gray-400 block mb-1">Opens at (optional)</label>
+              <input
+                type="datetime-local"
+                value={assignForm.publishAt}
+                onChange={(e) => setAssignForm({ ...assignForm, publishAt: e.target.value })}
+                className="w-full bg-gray-900 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm"
+              />
+              <p className="text-[11px] text-gray-500 mt-1">
+                Leave empty to make the assignment visible immediately. Set a future time to schedule release.
+              </p>
+            </div>
+            <div>
               <label className="text-xs text-gray-400 block mb-1">Quiz Type</label>
               <select
                 value={usingPattern ? 'all' : assignForm.quizType}
                 onChange={(e) => setAssignForm({ ...assignForm, quizType: e.target.value })}
-                disabled={usingPattern}
+                disabled={usingPattern || usingBank}
                 className="w-full bg-gray-900 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm disabled:opacity-60"
               >
                 <option value="mcq">MCQ</option>
@@ -474,7 +649,9 @@ export default function TeacherClassDetailPage() {
             <div>
               <label className="text-xs text-gray-400 block mb-1">Mode</label>
               <select value={assignForm.mode} onChange={(e) => setAssignForm({ ...assignForm, mode: e.target.value })}
-                className="w-full bg-gray-900 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm">
+                disabled={usingBank}
+                className="w-full bg-gray-900 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm disabled:opacity-60"
+              >
                 <option value="smart">Smart</option>
                 <option value="prediction">Prediction</option>
                 <option value="normal">Normal</option>
@@ -495,6 +672,25 @@ export default function TeacherClassDetailPage() {
               </p>
             </div>
           </label>
+          {assignForm.assignmentMode === 'timed' && (
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={assignForm.proctoringEnabled}
+                onChange={(e) =>
+                  setAssignForm({ ...assignForm, proctoringEnabled: e.target.checked })
+                }
+                className="mt-1 w-4 h-4 rounded border-gray-600 text-amber-500 focus:ring-amber-500"
+              />
+              <div>
+                <span className="text-sm text-gray-200">Enable proctoring hints</span>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Fullscreen prompt, tab-switch warnings, and copy-paste disabled during the timed quiz.
+                  Single-attempt is always enforced.
+                </p>
+              </div>
+            </label>
+          )}
           <textarea
             value={assignForm.instructions}
             onChange={(e) => setAssignForm({ ...assignForm, instructions: e.target.value })}
@@ -502,10 +698,17 @@ export default function TeacherClassDetailPage() {
             rows={2}
             className="w-full bg-gray-900 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm"
           />
-          <button type="submit" disabled={assigning}
-            className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-6 py-2.5 rounded-lg text-sm font-medium">
-            {assigning ? 'Generating & Assigning...' : 'Assign Quiz'}
-          </button>
+          <div className="fixed bottom-0 left-0 right-0 z-30 p-4 bg-gray-900/95 border-t border-gray-700/50 sm:static sm:p-0 sm:bg-transparent sm:border-0 lg:pl-0">
+            <button type="submit" disabled={assigning}
+              className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-6 py-3 sm:py-2.5 rounded-lg text-sm font-medium">
+              {assigning ? 'Assigning...' : usingBank ? 'Assign from Bank' : 'Generate & Assign'}
+            </button>
+            {draftSavedAt && tab === 'assign' && (
+              <p className="text-[10px] text-gray-500 text-center sm:text-left mt-1.5 sm:mt-1 flex items-center justify-center sm:justify-start gap-1">
+                <Cloud className="w-3 h-3" /> Draft auto-saved locally
+              </p>
+            )}
+          </div>
 
           {classroom.assignments?.length > 0 && (
             <div className="pt-4 border-t border-gray-700/50">
@@ -519,10 +722,16 @@ export default function TeacherClassDetailPage() {
                     <span>
                       {a.title} — {a.quizSession?.questionCount} Qs
                       <span className="text-gray-500 text-xs ml-2">
-                        {a.assignmentMode === 'timed'
-                          ? `Timed${a.durationMinutes ? ` · ${a.durationMinutes}m` : ''}`
-                          : 'Practice'}
-                        {a.dueAt ? ` · Due ${new Date(a.dueAt).toLocaleString()}` : ''}
+                        {a.publishAt && new Date(a.publishAt) > new Date() ? (
+                          <>Scheduled · Opens {new Date(a.publishAt).toLocaleString()}</>
+                        ) : (
+                          <>
+                            {a.assignmentMode === 'timed'
+                              ? `Timed${a.durationMinutes ? ` · ${a.durationMinutes}m` : ''}${a.proctoringEnabled ? ' · Proctored' : ''}`
+                              : 'Practice'}
+                            {a.dueAt ? ` · Due ${new Date(a.dueAt).toLocaleString()}` : ''}
+                          </>
+                        )}
                       </span>
                     </span>
                     <button
@@ -544,6 +753,16 @@ export default function TeacherClassDetailPage() {
             </div>
           )}
         </form>
+      )}
+
+      {tab === 'bank' && (
+        <div className="bg-gray-800/50 border border-gray-700/50 rounded-xl p-6">
+          <QuestionBankPanel
+            classroomId={id}
+            subject={assignForm.subject}
+            assignments={classroom.assignments || []}
+          />
+        </div>
       )}
 
       {tab === 'reports' && (
@@ -731,6 +950,16 @@ export default function TeacherClassDetailPage() {
               );
             })
           )}
+        </div>
+      )}
+
+      {tab === 'analytics' && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 text-white">
+            <TrendingUp className="w-5 h-5 text-emerald-400" />
+            <h2 className="font-medium">Class performance analytics</h2>
+          </div>
+          <ClassroomAnalyticsPanel classroomId={id} />
         </div>
       )}
     </div>

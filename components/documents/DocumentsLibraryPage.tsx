@@ -1,10 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { FileText, Loader2, Search, Trash2 } from 'lucide-react';
+import { BookOpen, FileText, Loader2, Search, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import TextbookUploadPanel from '@/components/upload/TextbookUploadPanel';
+import OfficialContentPanel from '@/components/content/OfficialContentPanel';
+
+type LibraryTab = 'mine' | 'board';
 
 interface Document {
   id: string;
@@ -20,6 +23,7 @@ interface Document {
 }
 
 export default function DocumentsLibraryPage() {
+  const [tab, setTab] = useState<LibraryTab>('mine');
   const [documents, setDocuments] = useState<Document[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -66,9 +70,34 @@ export default function DocumentsLibraryPage() {
     <div className="max-w-5xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-white">Documents</h1>
-        <p className="text-sm text-gray-400 mt-1">Upload textbooks with chapter splitting and manage your library</p>
+        <p className="text-sm text-gray-400 mt-1">Upload textbooks or browse official board content</p>
       </div>
 
+      <div className="flex gap-2 border-b border-gray-700/50 overflow-x-auto">
+        {([
+          { id: 'mine' as const, label: 'My Documents', icon: FileText },
+          { id: 'board' as const, label: 'Board Library', icon: BookOpen },
+        ]).map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id)}
+            className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-lg whitespace-nowrap ${
+              tab === id ? 'bg-gray-800 text-white border-b-2 border-emerald-500' : 'text-gray-400'
+            }`}
+          >
+            <Icon className="w-4 h-4" />
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'board' ? (
+        <div className="bg-gray-800/50 border border-gray-700/50 rounded-xl p-5">
+          <OfficialContentPanel variant="library" defaultSubject={subject} />
+        </div>
+      ) : (
+        <>
       <TextbookUploadPanel
         variant="student"
         subject={subject}
@@ -128,6 +157,8 @@ export default function DocumentsLibraryPage() {
           </ul>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

@@ -24,6 +24,7 @@ import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
 import NotificationBell from '@/components/notifications/NotificationBell';
 import { ClassChatToastListener } from '@/components/class-chat/ClassChatToastListener';
+import PwaInstallPrompt from '@/components/PwaInstallPrompt';
 
 export function TeacherDashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -252,6 +253,7 @@ export function TeacherDashboardLayout({ children }: { children: React.ReactNode
           onClick={() => setMobileOpen(false)}
         />
       )}
+      <PwaInstallPrompt />
     </div>
   );
 }

@@ -18,6 +18,7 @@ import {
 import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
 import NotificationBell from '@/components/notifications/NotificationBell';
+import PwaInstallPrompt from '@/components/PwaInstallPrompt';
 import { ClassChatToastListener } from '@/components/class-chat/ClassChatToastListener';
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -233,6 +234,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           onClick={() => setMobileOpen(false)}
         />
       )}
+      <PwaInstallPrompt />
     </div>
   );
 }

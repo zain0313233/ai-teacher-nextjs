@@ -1,3 +1,5 @@
+import { ApiRequestError, parseApiError } from './auth-errors';
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 
 interface ApiResponse<T = any> {
@@ -52,7 +54,7 @@ class ApiClient {
     }
 
     if (!response.ok) {
-      throw new Error(data.message || 'Something went wrong');
+      throw new ApiRequestError(parseApiError(data, response.status));
     }
 
     return data;
@@ -87,6 +89,13 @@ class ApiClient {
     });
   }
 
+  async getVerificationStatus(email: string) {
+    const params = new URLSearchParams({ email });
+    return this.request<ApiResponse & { needsVerification: boolean; userId?: string }>(
+      `/auth/verification-status?${params.toString()}`,
+    );
+  }
+
   async login(email: string, password: string) {
     const response = await this.request<ApiResponse>('/auth/login', {
       method: 'POST',
@@ -106,6 +115,13 @@ class ApiClient {
       method: 'POST',
       body: JSON.stringify({ email }),
     });
+  }
+
+  async getResetTokenStatus(token: string) {
+    const params = new URLSearchParams({ token });
+    return this.request<ApiResponse & { valid: boolean; reason?: 'INVALID' | 'EXPIRED' }>(
+      `/auth/reset-token-status?${params.toString()}`,
+    );
   }
 
   async resetPassword(token: string, newPassword: string) {
@@ -193,6 +209,21 @@ class ApiClient {
     return this.request<ApiResponse>('/documents');
   }
 
+  async getOfficialLibrary(params?: {
+    subject?: string;
+    board?: string;
+    language?: string;
+    search?: string;
+  }) {
+    const qs = new URLSearchParams();
+    if (params?.subject) qs.set('subject', params.subject);
+    if (params?.board) qs.set('board', params.board);
+    if (params?.language) qs.set('language', params.language);
+    if (params?.search) qs.set('search', params.search);
+    const query = qs.toString();
+    return this.request<ApiResponse>(`/documents/official-library${query ? `?${query}` : ''}`);
+  }
+
   async getDocument(id: string) {
     return this.request<ApiResponse>(`/documents/${id}`);
   }
@@ -265,6 +296,13 @@ class ApiClient {
 
   async getPatterns() {
     return this.request<ApiResponse>('/patterns');
+  }
+
+  async getAvailablePatterns(subject: string, options?: { classGrade?: string; board?: string }) {
+    const qs = new URLSearchParams({ subject });
+    if (options?.classGrade) qs.set('classGrade', options.classGrade);
+    if (options?.board) qs.set('board', options.board);
+    return this.request<ApiResponse>(`/patterns/available?${qs.toString()}`);
   }
 
   async getPattern(id: string) {
@@ -498,6 +536,10 @@ class ApiClient {
     return this.request<ApiResponse>(`/exam-genie/weak-topics${qs}`);
   }
 
+  async getExamGenieAnalytics() {
+    return this.request<ApiResponse>('/exam-genie/analytics');
+  }
+
   async generateExamGenieQuiz(data: {
     subject: string;
     chapterStart: number;
@@ -557,6 +599,10 @@ class ApiClient {
     return this.request<ApiResponse>(`/classrooms/teacher/${id}/reports`);
   }
 
+  async getClassroomAnalytics(id: string) {
+    return this.request<ApiResponse>(`/classrooms/teacher/${id}/analytics`);
+  }
+
   async exportClassroomReportCsv(classroomId: string) {
     const token = this.getAuthToken();
     const response = await fetch(
@@ -592,6 +638,7 @@ class ApiClient {
     data?: {
       title?: string;
       dueAt?: string;
+      publishAt?: string;
       assignmentMode?: 'practice' | 'timed';
       durationMinutes?: number;
     },
@@ -629,13 +676,76 @@ class ApiClient {
     assignmentMode?: 'practice' | 'timed';
     durationMinutes?: number;
     dueAt?: string;
+    publishAt?: string;
     patternId?: string;
     allowReviewAfterSubmit?: boolean;
+    proctoringEnabled?: boolean;
+    source?: 'ai' | 'bank';
+    bankItemIds?: string[];
   }) {
     return this.request<ApiResponse>(`/classrooms/teacher/${classroomId}/assignments`, {
       method: 'POST',
       body: JSON.stringify(data),
     });
+  }
+
+  async getQuestionBanks(classroomId: string) {
+    return this.request<ApiResponse & { banks: any[] }>(
+      `/question-banks/classroom/${classroomId}`,
+    );
+  }
+
+  async getQuestionBank(bankId: string) {
+    return this.request<ApiResponse & { bank: any }>(`/question-banks/${bankId}`);
+  }
+
+  async createQuestionBank(classroomId: string, data: {
+    name: string;
+    subject?: string;
+    description?: string;
+  }) {
+    return this.request<ApiResponse>(`/question-banks/classroom/${classroomId}`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteQuestionBank(bankId: string) {
+    return this.request<ApiResponse>(`/question-banks/${bankId}`, { method: 'DELETE' });
+  }
+
+  async addQuestionBankItem(bankId: string, data: {
+    questionText: string;
+    questionType?: string;
+    options?: Record<string, string>;
+    correctOption: string;
+    topicTag?: string;
+    explanation?: string;
+  }) {
+    return this.request<ApiResponse>(`/question-banks/${bankId}/items`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteQuestionBankItem(bankId: string, itemId: string) {
+    return this.request<ApiResponse>(`/question-banks/${bankId}/items/${itemId}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async importAssignmentToQuestionBank(classroomId: string, data: {
+    assignmentId: string;
+    bankId?: string;
+    bankName?: string;
+  }) {
+    return this.request<ApiResponse>(
+      `/question-banks/classroom/${classroomId}/import-from-assignment`,
+      {
+        method: 'POST',
+        body: JSON.stringify(data),
+      },
+    );
   }
 
   async joinClassroom(joinCode: string) {

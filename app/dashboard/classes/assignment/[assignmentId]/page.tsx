@@ -7,7 +7,9 @@ import {
   ArrowLeft, Loader2, ChevronRight, Clock, AlertTriangle,
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { ApiRequestError } from '@/lib/auth-errors';
 import PatternStructuredQuiz from '@/components/quiz/PatternStructuredQuiz';
+import QuizProctorGuard from '@/components/quiz/QuizProctorGuard';
 import type { PaperPatternLayout } from '@/lib/pattern-quiz';
 
 function formatCountdown(totalSeconds: number) {
@@ -21,12 +23,17 @@ function FlatQuestionList({
   answers,
   onAnswerChange,
   submitting,
+  blockClipboard = false,
 }: {
   questions: any[];
   answers: Record<string, string>;
   onAnswerChange: (questionId: string, value: string) => void;
   submitting: boolean;
+  blockClipboard?: boolean;
 }) {
+  const blockPaste = (e: React.ClipboardEvent) => {
+    if (blockClipboard) e.preventDefault();
+  };
   return (
     <>
       {questions.map((q: any) => (
@@ -58,6 +65,9 @@ function FlatQuestionList({
               rows={q.questionType === 'long' ? 3 : 2}
               value={answers[q.id] || ''}
               onChange={(e) => onAnswerChange(q.id, e.target.value)}
+              onCopy={blockPaste}
+              onCut={blockPaste}
+              onPaste={blockPaste}
               disabled={submitting}
               className="w-full bg-white border border-gray-300 text-gray-900 rounded-lg px-3 py-2 text-sm"
               placeholder="Write your answer..."
@@ -83,9 +93,12 @@ export default function ClassAssignmentPage() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<any>(null);
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
+  const [assignmentBlocked, setAssignmentBlocked] = useState(false);
+  const [opensAt, setOpensAt] = useState<string | null>(null);
   const autoSubmitTriggered = useRef(false);
 
   const isTimed = assignment?.assignmentMode === 'timed';
+  const proctoringActive = Boolean(assignment?.proctoringEnabled && isTimed && !alreadySubmitted);
 
   const buildAnswerPayload = useCallback(() => {
     if (!quiz?.questions) return [];
@@ -158,9 +171,14 @@ export default function ClassAssignmentPage() {
         if (res.timing?.remainingSeconds != null) {
           setRemainingSeconds(res.timing.remainingSeconds);
         }
-      } catch (err: any) {
-        alert(err.message || 'Failed to load assignment');
-        router.push('/dashboard/classes');
+      } catch (err: unknown) {
+        if (err instanceof ApiRequestError && err.code === 'ASSIGNMENT_NOT_PUBLISHED') {
+          setAssignmentBlocked(true);
+          setOpensAt(err.publishAt || null);
+        } else {
+          alert(err instanceof Error ? err.message : 'Failed to load assignment');
+          router.push('/dashboard/classes');
+        }
       } finally {
         setLoading(false);
       }
@@ -190,6 +208,28 @@ export default function ClassAssignmentPage() {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
         <Loader2 className="w-8 h-8 animate-spin" style={{ color: '#14B8A6' }} />
+      </div>
+    );
+  }
+
+  if (assignmentBlocked) {
+    return (
+      <div className="max-w-lg mx-auto space-y-6 py-12">
+        <Link
+          href="/dashboard/classes"
+          className="inline-flex items-center gap-2 text-sm text-gray-400 hover:text-white"
+        >
+          <ArrowLeft className="w-4 h-4" /> Back to Classes
+        </Link>
+        <div className="bg-white border border-gray-200 rounded-xl p-8 text-center">
+          <Clock className="w-12 h-12 text-violet-500 mx-auto mb-4" />
+          <h1 className="text-xl font-semibold text-gray-900 mb-2">Assignment not open yet</h1>
+          <p className="text-gray-600 text-sm">
+            {opensAt
+              ? `This assignment opens on ${new Date(opensAt).toLocaleString()}.`
+              : 'Your teacher has scheduled this assignment for a later time.'}
+          </p>
+        </div>
       </div>
     );
   }
@@ -272,8 +312,8 @@ export default function ClassAssignmentPage() {
 
   const timerUrgent = remainingSeconds !== null && remainingSeconds <= 60;
 
-  return (
-    <div className="max-w-4xl mx-auto space-y-4 pb-8">
+  const quizBody = (
+    <>
       {isTimed && remainingSeconds !== null && (
         <div
           className={`sticky top-16 z-30 flex items-center justify-between gap-3 px-4 py-3 rounded-xl border ${
@@ -286,6 +326,7 @@ export default function ClassAssignmentPage() {
             <Clock className={`w-4 h-4 ${timerUrgent ? 'text-red-400' : 'text-amber-400'}`} />
             <span className={timerUrgent ? 'text-red-200' : 'text-amber-100'}>
               Timed assessment — {assignment?.durationMinutes} min limit
+              {proctoringActive ? ' · Proctored' : ''}
             </span>
           </div>
           <span className={`text-lg font-mono font-bold ${timerUrgent ? 'text-red-300' : 'text-amber-300'}`}>
@@ -304,6 +345,7 @@ export default function ClassAssignmentPage() {
             <span className="text-amber-400 flex items-center gap-1">
               <AlertTriangle className="w-3 h-3" />
               Timer started — quiz auto-submits when time runs out
+              {proctoringActive ? ' · Single attempt · Stay on this tab' : ''}
             </span>
           ) : (
             <span className="text-emerald-400">Practice mode — no timer</span>
@@ -322,6 +364,7 @@ export default function ClassAssignmentPage() {
           answers={answers}
           onAnswerChange={handleAnswerChange}
           disabled={submitting}
+          blockClipboard={proctoringActive}
         />
       ) : (
         <FlatQuestionList
@@ -329,6 +372,7 @@ export default function ClassAssignmentPage() {
           answers={answers}
           onAnswerChange={handleAnswerChange}
           submitting={submitting}
+          blockClipboard={proctoringActive}
         />
       )}
 
@@ -344,6 +388,12 @@ export default function ClassAssignmentPage() {
             : 'Submitting...'
           : 'Submit to Teacher'}
       </button>
+    </>
+  );
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-4 pb-8">
+      <QuizProctorGuard enabled={proctoringActive}>{quizBody}</QuizProctorGuard>
     </div>
   );
 }

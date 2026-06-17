@@ -2,9 +2,10 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Check, GraduationCap, BookOpen } from 'lucide-react';
+import { Eye, EyeOff, Check, GraduationCap } from 'lucide-react';
 import { useState } from 'react';
 import { api } from '@/lib/api';
+import EmailVerificationForm from '@/components/auth/EmailVerificationForm';
 import { spaceGrotesk } from '@/lib/fonts';
 
 /* â”€â”€â”€ design tokens â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
@@ -140,7 +141,6 @@ export default function Signup() {
   const [error, setError]             = useState('');
   const [fieldErr, setFieldErr]       = useState<Record<string, string>>({});
   const [showOtp, setShowOtp]         = useState(false);
-  const [otp, setOtp]                 = useState('');
   const [userId, setUserId]           = useState('');
   const [otpEmail, setOtpEmail]       = useState('');
 
@@ -200,6 +200,10 @@ export default function Signup() {
       const res = await api.register(payload);
       setUserId(res.user.id);
       setOtpEmail(fd.email);
+      sessionStorage.setItem(
+        'pendingVerification',
+        JSON.stringify({ userId: res.user.id, email: fd.email }),
+      );
       setShowOtp(true);
       if (role === 'USER') {
         const levelMap: Record<string, string> = { matric: 'matric', fsc: 'fsc' };
@@ -217,22 +221,7 @@ export default function Signup() {
     } finally { setLoading(false); }
   };
 
-  /* â”€â”€ OTP â”€â”€ */
-  const verifyOtp = async () => {
-    setError(''); setLoading(true);
-    try {
-      await api.verifyEmail(userId, otp);
-      router.push('/login?verified=1');
-    } catch (err: any) { setError(err.message || 'Invalid OTP'); }
-    finally { setLoading(false); }
-  };
-
-  const resendOtp = async () => {
-    setLoading(true);
-    try { await api.resendOtp(userId); }
-    catch (err: any) { setError(err.message || 'Failed to resend'); }
-    finally { setLoading(false); }
-  };
+  /* â”€â”€ OTP handled by EmailVerificationForm â”€â”€ */
 
   /* â”€â”€ helpers â”€â”€ */
   const ErrMsg = ({ k }: { k: string }) => fieldErr[k]
@@ -595,26 +584,11 @@ export default function Signup() {
       {showOtp && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, zIndex: 50 }}>
           <div className="fade-up" style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 20, padding: '36px 40px', width: '100%', maxWidth: 420 }}>
-            <div style={{ width: 48, height: 48, borderRadius: '50%', background: TEAL_DIM, border: `2px solid ${TEAL}`, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
-              <BookOpen size={22} color={TEAL} />
-            </div>
-            <h2 style={{ color: TEXT, fontSize: 20, fontWeight: 700, marginBottom: 6 }}>Verify Your Email</h2>
-            <p style={{ color: MUTED, fontSize: 13, marginBottom: 24 }}>We sent a 6-digit code to <strong style={{ color: TEXT }}>{otpEmail}</strong></p>
-
-            {error && <div style={{ background: 'rgba(255,91,91,0.1)', border: `1px solid ${ERR}`, borderRadius: 8, padding: '10px 14px', color: ERR, fontSize: 13, marginBottom: 16 }}>{error}</div>}
-
-            <input type="text" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g,''))} maxLength={6} placeholder="000000"
-              style={{ width: '100%', background: BG, border: `2px solid ${otp.length === 6 ? TEAL : BORDER}`, borderRadius: 10, padding: '14px 0', fontSize: 28, letterSpacing: '0.5em', textAlign: 'center', color: TEXT, outline: 'none', boxSizing: 'border-box', transition: 'border-color 0.2s' }}
+            <EmailVerificationForm
+              userId={userId}
+              email={otpEmail}
+              onVerified={() => router.push('/login?verified=1')}
             />
-
-            <button onClick={verifyOtp} disabled={loading || otp.length !== 6}
-              style={{ width: '100%', background: otp.length === 6 ? TEAL : BORDER, color: otp.length === 6 ? '#0F1117' : MUTED, border: 'none', borderRadius: 10, padding: '13px 0', fontWeight: 700, fontSize: 15, cursor: otp.length === 6 ? 'pointer' : 'not-allowed', marginTop: 16, marginBottom: 10, transition: 'all 0.2s' }}>
-              {loading ? 'Verifyingâ€¦' : 'Verify & Continue'}
-            </button>
-            <button onClick={resendOtp} disabled={loading}
-              style={{ width: '100%', background: 'transparent', border: `1.5px solid ${BORDER}`, borderRadius: 10, padding: '11px 0', color: MUTED, fontSize: 14, cursor: 'pointer' }}>
-              Resend OTP
-            </button>
           </div>
         </div>
       )}

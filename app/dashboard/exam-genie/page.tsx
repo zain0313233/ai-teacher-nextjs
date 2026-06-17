@@ -13,6 +13,7 @@ import TextbookUploadPanel from '@/components/upload/TextbookUploadPanel';
 import PatternCoveragePanel from '@/components/pattern/PatternCoveragePanel';
 import ExtractionMethodBadge from '@/components/pattern/ExtractionMethodBadge';
 import PatternStructuredQuiz from '@/components/quiz/PatternStructuredQuiz';
+import StudentSubjectAnalytics from '@/components/analytics/StudentSubjectAnalytics';
 import type { PaperPatternLayout } from '@/lib/pattern-quiz';
 
 type Tab = 'overview' | 'quiz' | 'materials' | 'predictions';
@@ -590,6 +591,8 @@ export default function ExamGeniePage() {
 
           {!attemptResult && (
             <>
+            <StudentSubjectAnalytics />
+
             <div className="bg-white border border-gray-200 rounded-xl p-5">
               <div className="flex items-center justify-between mb-3">
                 <h2 className="text-gray-900 font-semibold flex items-center gap-2">
@@ -924,7 +927,7 @@ export default function ExamGeniePage() {
                         {availablePatterns.map((p) => (
                           <option key={p.id} value={p.id}>
                             {p.name} ({p.totalMarks} marks{p.duration ? ` · ${p.duration} min` : ''})
-                            {p.source === 'teacher' ? ' · from teacher' : ' · board template'}
+                            {p.source === 'builtin' ? ' · board template' : p.source === 'teacher' ? ' · from teacher' : ''}
                           </option>
                         ))}
                       </select>
