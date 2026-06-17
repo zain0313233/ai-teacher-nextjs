@@ -348,3 +348,38 @@ html {
 .landing-link:hover::after {
   width: 100%;
 }
+
+/* ── Chat Markdown Styles ────────────────────────────────────────── */
+.chat-markdown .katex {
+  font-size: 1.05em;
+  color: #e2e8f0;
+}
+.chat-markdown .katex-display {
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.75rem;
+  background: rgba(0, 201, 167, 0.04);
+  border-radius: 0.5rem;
+  border: 1px solid rgba(0, 201, 167, 0.12);
+  overflow-x: auto;
+}
+.chat-markdown .katex-display > .katex {
+  font-size: 1.15em;
+}
+.chat-markdown pre code.hljs {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.8rem;
+}
+.chat-markdown table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.chat-markdown th,
+.chat-markdown td {
+  text-align: left;
+}
+.chat-markdown hr {
+  border-color: rgba(255, 255, 255, 0.08);
+}

@@ -11,6 +11,7 @@ import { ExamTipsCard, type ExamTipsCardProps, type TipsLevel, type TipsGroup } 
 import { ChatInputBar } from '@/components/ChatInputBar';
 import { ChatSidebar, type SidebarLevel, type SidebarGroup } from '@/components/ChatSidebar';
 import { ChatOnboarding, type OnboardingResult } from '@/components/ChatOnboarding';
+import ChatMarkdown from '@/components/ChatMarkdown';
 import { api } from '@/lib/api';
 import { Space_Grotesk, Newsreader, DM_Mono } from 'next/font/google';
 
@@ -219,6 +220,7 @@ function renderMd(text: string) {
     .replace(/^> (.+)$/gm,     '<blockquote class="border-l-2 border-[#00C9A7]/40 pl-3 text-gray-400 italic my-1">$1</blockquote>')
     .replace(/\n/g,            '<br />');
 }
+// renderMd is kept for user messages; assistant messages use ChatMarkdown
 
 // ── Sub-components ────────────────────────────────────────────────────────────
 function TypingIndicator() {
@@ -250,13 +252,14 @@ function MessageBubble({ msg }: { msg: ChatMsg }) {
       }`}>
         {isBot ? 'U' : 'S'}
       </div>
-      <div className={`${hasCard ? 'max-w-[90%] sm:max-w-[84%]' : 'max-w-[76%] sm:max-w-[68%]'} ${isBot ? '' : 'items-end flex flex-col'}`}>
+      <div className={`${hasCard ? 'max-w-[90%] sm:max-w-[84%]' : 'max-w-[82%] sm:max-w-[75%]'} ${isBot ? '' : 'items-end flex flex-col'}`}>
         {msg.content && (isBot ? (
           <div
             className="px-4 py-3 bg-white/[0.04] border-l-2 border-[#00C9A7] rounded-r-2xl rounded-bl-2xl text-gray-200 text-sm leading-relaxed"
             style={{ fontFamily: 'var(--font-news), Georgia, serif' }}
-            dangerouslySetInnerHTML={{ __html: renderMd(msg.content) }}
-          />
+          >
+            <ChatMarkdown content={msg.content} />
+          </div>
         ) : (
           <div
             className="px-4 py-3 bg-indigo-900/60 border border-indigo-700/40 rounded-l-2xl rounded-br-2xl text-indigo-100 text-sm leading-relaxed"

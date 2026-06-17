@@ -1,10 +1,19 @@
 'use client';
 
-import { User, Bell, Lock, CreditCard, Save } from 'lucide-react';
-import { useState } from 'react';
+import { User, Bell, Lock, CreditCard, Save, Loader2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { api } from '@/lib/api';
 
 export default function Settings() {
   const [activeTab, setActiveTab] = useState('profile');
+  const [prefsLoading, setPrefsLoading] = useState(false);
+  const [prefsSaving, setPrefsSaving] = useState(false);
+  const [prefsMsg, setPrefsMsg] = useState('');
+  const [notifyPrefs, setNotifyPrefs] = useState({
+    emailNotifyAssignments: true,
+    emailNotifyDueReminders: true,
+    inAppNotifications: true,
+  });
 
   const tabs = [
     { id: 'profile', label: 'Profile', icon: User },
@@ -12,6 +21,31 @@ export default function Settings() {
     { id: 'security', label: 'Security', icon: Lock },
     { id: 'billing', label: 'Billing', icon: CreditCard },
   ];
+
+  useEffect(() => {
+    if (activeTab !== 'notifications') return;
+    setPrefsLoading(true);
+    api
+      .getNotificationPreferences()
+      .then((res) => {
+        if (res.preferences) setNotifyPrefs(res.preferences);
+      })
+      .catch(console.error)
+      .finally(() => setPrefsLoading(false));
+  }, [activeTab]);
+
+  const saveNotificationPrefs = async () => {
+    setPrefsSaving(true);
+    setPrefsMsg('');
+    try {
+      await api.updateNotificationPreferences(notifyPrefs);
+      setPrefsMsg('Preferences saved.');
+    } catch (e: any) {
+      setPrefsMsg(e.message || 'Failed to save');
+    } finally {
+      setPrefsSaving(false);
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -122,57 +156,66 @@ export default function Settings() {
               <div className="space-y-6">
                 <div>
                   <h2 className="text-2xl font-semibold text-gray-900 mb-2">Notification Preferences</h2>
-                  <p className="text-gray-600">Choose what notifications you want to receive</p>
+                  <p className="text-gray-600">
+                    Control email and in-app alerts. In-app notifications use a live WebSocket connection.
+                  </p>
                 </div>
 
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between py-4 border-b border-gray-200">
-                    <div>
-                      <p className="font-medium text-gray-900">Email Notifications</p>
-                      <p className="text-sm text-gray-600">Receive email updates about your exams</p>
-                    </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input type="checkbox" defaultChecked className="sr-only peer" />
-                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                    </label>
+                {prefsLoading ? (
+                  <div className="flex justify-center py-10">
+                    <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
                   </div>
-
-                  <div className="flex items-center justify-between py-4 border-b border-gray-200">
-                    <div>
-                      <p className="font-medium text-gray-900">Exam Completion</p>
-                      <p className="text-sm text-gray-600">Get notified when exam generation is complete</p>
-                    </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input type="checkbox" defaultChecked className="sr-only peer" />
-                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                    </label>
+                ) : (
+                  <div className="space-y-4">
+                    {[
+                      {
+                        key: 'inAppNotifications' as const,
+                        title: 'In-app notifications',
+                        desc: 'Show alerts in the bell menu (real-time via WebSocket)',
+                      },
+                      {
+                        key: 'emailNotifyAssignments' as const,
+                        title: 'New class assignments',
+                        desc: 'Email when a teacher posts a new assignment',
+                      },
+                      {
+                        key: 'emailNotifyDueReminders' as const,
+                        title: 'Due date reminders',
+                        desc: 'Email ~24 hours before an assignment is due',
+                      },
+                    ].map(({ key, title, desc }) => (
+                      <div
+                        key={key}
+                        className="flex items-center justify-between py-4 border-b border-gray-200"
+                      >
+                        <div>
+                          <p className="font-medium text-gray-900">{title}</p>
+                          <p className="text-sm text-gray-600">{desc}</p>
+                        </div>
+                        <label className="relative inline-flex items-center cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={notifyPrefs[key]}
+                            onChange={(e) =>
+                              setNotifyPrefs((p) => ({ ...p, [key]: e.target.checked }))
+                            }
+                            className="sr-only peer"
+                          />
+                          <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600" />
+                        </label>
+                      </div>
+                    ))}
                   </div>
+                )}
 
-                  <div className="flex items-center justify-between py-4 border-b border-gray-200">
-                    <div>
-                      <p className="font-medium text-gray-900">Weekly Summary</p>
-                      <p className="text-sm text-gray-600">Receive a weekly summary of your activity</p>
-                    </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input type="checkbox" className="sr-only peer" />
-                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                    </label>
-                  </div>
+                {prefsMsg && <p className="text-sm text-gray-600">{prefsMsg}</p>}
 
-                  <div className="flex items-center justify-between py-4">
-                    <div>
-                      <p className="font-medium text-gray-900">Marketing Emails</p>
-                      <p className="text-sm text-gray-600">Receive updates about new features and tips</p>
-                    </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input type="checkbox" className="sr-only peer" />
-                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                    </label>
-                  </div>
-                </div>
-
-                <button className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-                  <Save className="w-5 h-5" />
+                <button
+                  onClick={saveNotificationPrefs}
+                  disabled={prefsSaving || prefsLoading}
+                  className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                >
+                  {prefsSaving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
                   Save Preferences
                 </button>
               </div>
@@ -184,39 +227,16 @@ export default function Settings() {
                   <h2 className="text-2xl font-semibold text-gray-900 mb-2">Security Settings</h2>
                   <p className="text-gray-600">Manage your password and security preferences</p>
                 </div>
-
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Current Password
-                    </label>
-                    <input
-                      type="password"
-                      className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
-                    />
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Current Password</label>
+                    <input type="password" className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg" />
                   </div>
-
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      New Password
-                    </label>
-                    <input
-                      type="password"
-                      className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Confirm New Password
-                    </label>
-                    <input
-                      type="password"
-                      className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
-                    />
+                    <label className="block text-sm font-medium text-gray-700 mb-2">New Password</label>
+                    <input type="password" className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg" />
                   </div>
                 </div>
-
                 <button className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
                   <Save className="w-5 h-5" />
                   Update Password
@@ -226,55 +246,8 @@ export default function Settings() {
 
             {activeTab === 'billing' && (
               <div className="space-y-6">
-                <div>
-                  <h2 className="text-2xl font-semibold text-gray-900 mb-2">Billing & Subscription</h2>
-                  <p className="text-gray-600">Manage your subscription and payment methods</p>
-                </div>
-
-                <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl p-6 text-white">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-blue-100 mb-1">Current Plan</p>
-                      <p className="text-2xl font-bold">Professional</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-3xl font-bold">$19</p>
-                      <p className="text-blue-100">/month</p>
-                    </div>
-                  </div>
-                  <div className="mt-4 pt-4 border-t border-blue-500">
-                    <p className="text-sm text-blue-100">Next billing date: April 15, 2026</p>
-                  </div>
-                </div>
-
-                <div>
-                  <h3 className="font-semibold text-gray-900 mb-4">Payment Method</h3>
-                  <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-8 bg-blue-600 rounded flex items-center justify-center text-white font-bold">
-                          VISA
-                        </div>
-                        <div>
-                          <p className="font-medium text-gray-900">•••• •••• •••• 4242</p>
-                          <p className="text-sm text-gray-600">Expires 12/2027</p>
-                        </div>
-                      </div>
-                      <button className="px-4 py-2 border-2 border-gray-300 text-gray-700 rounded-lg hover:border-gray-400 transition-colors">
-                        Update
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex gap-4">
-                  <button className="px-6 py-3 border-2 border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition-colors">
-                    Change Plan
-                  </button>
-                  <button className="px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg hover:border-gray-400 transition-colors">
-                    Cancel Subscription
-                  </button>
-                </div>
+                <h2 className="text-2xl font-semibold text-gray-900 mb-2">Billing</h2>
+                <p className="text-gray-600">You are on the Free plan.</p>
               </div>
             )}
           </div>

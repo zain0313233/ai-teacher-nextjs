@@ -9,7 +9,6 @@ import {
   History,
   Settings,
   GraduationCap,
-  Bell,
   User,
   LogOut,
   Menu,
@@ -19,9 +18,12 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
+  Users,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
+import NotificationBell from '@/components/notifications/NotificationBell';
+import { ClassChatToastListener } from '@/components/class-chat/ClassChatToastListener';
 
 export function TeacherDashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -67,6 +69,7 @@ export function TeacherDashboardLayout({ children }: { children: React.ReactNode
 
   const menuItems = [
     { path: '/teacher', label: 'Dashboard', icon: LayoutDashboard },
+    { path: '/teacher/classes', label: 'My Classes', icon: Users },
     { path: '/teacher/documents', label: 'Documents', icon: FileText },
     { path: '/teacher/past-papers', label: 'Past Papers', icon: FileStack },
     { path: '/teacher/paper-patterns', label: 'Pattern Analysis', icon: TrendingUp },
@@ -100,15 +103,32 @@ export function TeacherDashboardLayout({ children }: { children: React.ReactNode
 
   const sidebarWidth = collapsed ? 'w-[72px]' : 'w-64';
   const mainPadding = collapsed ? 'lg:pl-[72px]' : 'lg:pl-64';
+  const isClassChat = /\/classes\/[^/]+\/chat\/?$/.test(pathname);
 
   return (
     <div className="min-h-screen" style={{ background: '#0F1117' }}>
+      {isClassChat && (
+        <ClassChatToastListener enabled={!loading && !!user} chatBasePath="/teacher/classes" />
+      )}
       {/* Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-50 ${sidebarWidth} transition-all duration-300 ease-in-out lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
         style={{ background: '#1A1F2E', borderRight: '1px solid #2A2F3E' }}
       >
-        <div className="flex flex-col h-full">
+        {/* Collapse toggle — outside overflow container so it isn't clipped */}
+        <button
+          onClick={() => setCollapsed(!collapsed)}
+          className="hidden lg:flex absolute -right-3 top-[70px] w-6 h-6 rounded-full items-center justify-center shadow-sm z-10"
+          style={{ background: '#1A1F2E', border: '1px solid #2A2F3E' }}
+        >
+          {collapsed ? (
+            <ChevronRight className="w-3.5 h-3.5" style={{ color: '#8B92A5' }} />
+          ) : (
+            <ChevronLeft className="w-3.5 h-3.5" style={{ color: '#8B92A5' }} />
+          )}
+        </button>
+
+        <div className="flex flex-col h-full min-w-0 overflow-x-hidden">
           {/* Logo area */}
           <div className="flex items-center h-16 px-4" style={{ borderBottom: '1px solid #2A2F3E' }}>
             <div className="flex items-center gap-2.5 min-w-0">
@@ -124,32 +144,21 @@ export function TeacherDashboardLayout({ children }: { children: React.ReactNode
             </div>
           </div>
 
-          {/* Collapse toggle */}
-          <button
-            onClick={() => setCollapsed(!collapsed)}
-            className="hidden lg:flex absolute -right-3 top-[70px] w-6 h-6 rounded-full items-center justify-center shadow-sm z-10"
-            style={{ background: '#1A1F2E', border: '1px solid #2A2F3E' }}
-          >
-            {collapsed ? (
-              <ChevronRight className="w-3.5 h-3.5" style={{ color: '#8B92A5' }} />
-            ) : (
-              <ChevronLeft className="w-3.5 h-3.5" style={{ color: '#8B92A5' }} />
-            )}
-          </button>
-
           {/* Nav items */}
-          <nav className="flex-1 py-4 px-3 overflow-y-auto">
+          <nav className="flex-1 py-4 px-3 overflow-y-auto overflow-x-hidden min-w-0">
             <ul className="space-y-1">
               {menuItems.map((item) => {
                 const Icon = item.icon;
-                const isActive = pathname === item.path;
+                const isActive =
+                  pathname === item.path ||
+                  (item.path === '/teacher/past-papers' && pathname.startsWith('/teacher/past-papers'));
                 return (
                   <li key={item.path}>
                     <Link
                       href={item.path}
                       onClick={() => setMobileOpen(false)}
                       title={collapsed ? item.label : undefined}
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 group relative"
+                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 group relative min-w-0"
                       style={isActive
                         ? { background: '#00C9A7', color: '#fff' }
                         : { color: '#8B92A5' }
@@ -160,11 +169,6 @@ export function TeacherDashboardLayout({ children }: { children: React.ReactNode
                       <Icon className="w-5 h-5 flex-shrink-0" />
                       {!collapsed && (
                         <span className="text-sm font-medium truncate">{item.label}</span>
-                      )}
-                      {collapsed && (
-                        <span className="absolute left-full ml-3 px-2 py-1 text-xs rounded-md whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all pointer-events-none z-50" style={{ background: '#0F1117', color: '#fff', border: '1px solid #2A2F3E' }}>
-                          {item.label}
-                        </span>
                       )}
                     </Link>
                   </li>
@@ -178,29 +182,23 @@ export function TeacherDashboardLayout({ children }: { children: React.ReactNode
             <button
               onClick={handleLogout}
               title={collapsed ? 'Logout' : undefined}
-              className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg transition-all duration-150 group relative"
+              className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg transition-all duration-150 group relative min-w-0"
               style={{ color: '#8B92A5' }}
               onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'rgba(239,68,68,0.1)'; (e.currentTarget as HTMLElement).style.color = '#f87171'; }}
               onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; (e.currentTarget as HTMLElement).style.color = '#8B92A5'; }}
             >
               <LogOut className="w-5 h-5 flex-shrink-0" />
               {!collapsed && <span className="text-sm font-medium">Logout</span>}
-              {collapsed && (
-                <span className="absolute left-full ml-3 px-2 py-1 text-xs rounded-md whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all pointer-events-none z-50" style={{ background: '#0F1117', color: '#fff', border: '1px solid #2A2F3E' }}>
-                  Logout
-                </span>
-              )}
             </button>
           </div>
         </div>
       </aside>
 
       {/* Main Content */}
-      <div className={`${mainPadding} transition-all duration-300`}>
-        {/* Top Navigation */}
+      <div className={`${mainPadding} transition-all duration-300 ${isClassChat ? 'h-screen flex flex-col' : ''}`}>
+        {!isClassChat && (
         <header className="sticky top-0 z-40" style={{ background: '#1A1F2E', borderBottom: '1px solid #2A2F3E' }}>
           <div className="flex items-center justify-between px-4 sm:px-6 lg:px-8 h-16">
-            {/* Left: Mobile menu + Search */}
             <div className="flex items-center gap-4">
               <button
                 onClick={() => setMobileOpen(true)}
@@ -220,14 +218,8 @@ export function TeacherDashboardLayout({ children }: { children: React.ReactNode
               </div>
             </div>
 
-            {/* Right: Notifications + User */}
             <div className="flex items-center gap-3">
-              <button className="relative p-2 rounded-lg transition-colors" style={{ color: '#8B92A5' }}>
-                <Bell className="w-5 h-5" />
-                <span className="absolute top-1.5 right-1.5 w-4 h-4 text-white text-[10px] font-bold rounded-full flex items-center justify-center" style={{ background: '#ef4444' }}>
-                  3
-                </span>
-              </button>
+              <NotificationBell enabled={!loading && !!user} chatBasePath="/teacher/classes" />
               <div className="flex items-center gap-3 pl-3" style={{ borderLeft: '1px solid #2A2F3E' }}>
                 <div className="text-right hidden sm:block">
                   <p className="text-sm font-semibold text-white">{user?.name || 'Teacher'}</p>
@@ -240,9 +232,15 @@ export function TeacherDashboardLayout({ children }: { children: React.ReactNode
             </div>
           </div>
         </header>
+        )}
 
-        {/* Page Content */}
-        <main className="dark-portal p-4 sm:p-6 lg:p-8">
+        <main
+          className={
+            isClassChat
+              ? 'dark-portal flex-1 min-h-0 p-0 overflow-hidden'
+              : 'dark-portal p-4 sm:p-6 lg:p-8'
+          }
+        >
           {children}
         </main>
       </div>

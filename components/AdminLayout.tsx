@@ -2,20 +2,21 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { 
-  LayoutDashboard, 
+import {
+  LayoutDashboard,
   Upload,
   Users,
   CheckCircle,
-  Settings, 
+  Settings,
   GraduationCap,
   Bell,
-  User,
   LogOut,
   Menu,
   X,
   Shield,
-  Library
+  Library,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
@@ -23,7 +24,8 @@ import { api } from '@/lib/api';
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -39,16 +41,14 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      // Get user profile
       const response = await api.getProfile();
       const userData = response.user || response;
-      
-      // Check if user is admin
+
       if (userData.role !== 'ADMIN') {
-        router.push('/dashboard'); // Redirect non-admins to user dashboard
+        router.push('/dashboard');
         return;
       }
-      
+
       setUser(userData);
       setLoading(false);
     } catch (error) {
@@ -91,28 +91,43 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     );
   }
 
+  const sidebarWidth = collapsed ? 'w-[72px]' : 'w-64';
+  const mainPadding = collapsed ? 'lg:pl-[72px]' : 'lg:pl-64';
+
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Sidebar */}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-admin-900 to-admin-800 transform transition-transform duration-200 ease-in-out lg:translate-x-0 ${
-        sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-      }`}>
-        <div className="flex flex-col h-full">
-          <div className="flex items-center justify-between p-6 border-b border-admin-800">
-            <div className="flex items-center gap-2">
-              <Shield className="w-8 h-8 text-admin-300" />
-              <div>
-                <span className="font-semibold text-white block">Admin Panel</span>
-                <span className="text-xs text-admin-300">AI Teacher</span>
-              </div>
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 ${sidebarWidth} bg-gradient-to-b from-admin-900 to-admin-800 transition-all duration-300 ease-in-out lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
+      >
+        <button
+          onClick={() => setCollapsed(!collapsed)}
+          className="hidden lg:flex absolute -right-3 top-[70px] w-6 h-6 rounded-full items-center justify-center shadow-sm z-10 bg-admin-800 border border-admin-700"
+        >
+          {collapsed ? (
+            <ChevronRight className="w-3.5 h-3.5 text-admin-300" />
+          ) : (
+            <ChevronLeft className="w-3.5 h-3.5 text-admin-300" />
+          )}
+        </button>
+
+        <div className="flex flex-col h-full min-w-0 overflow-x-hidden">
+          <div className="flex items-center justify-between h-16 px-4 border-b border-admin-800">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Shield className="w-8 h-8 text-admin-300 flex-shrink-0" />
+              {!collapsed && (
+                <div className="overflow-hidden">
+                  <span className="font-semibold text-white block text-sm leading-tight truncate">Admin Panel</span>
+                  <span className="text-xs text-admin-300">AI Teacher</span>
+                </div>
+              )}
             </div>
-            <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-admin-300">
+            <button onClick={() => setMobileOpen(false)} className="lg:hidden text-admin-300 flex-shrink-0">
               <X className="w-6 h-6" />
             </button>
           </div>
 
-          <nav className="flex-1 p-4">
-            <ul className="space-y-2">
+          <nav className="flex-1 py-4 px-3 overflow-y-auto overflow-x-hidden min-w-0">
+            <ul className="space-y-1">
               {menuItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = pathname === item.path;
@@ -120,15 +135,18 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
                   <li key={item.path}>
                     <Link
                       href={item.path}
-                      onClick={() => setSidebarOpen(false)}
-                      className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                      onClick={() => setMobileOpen(false)}
+                      title={collapsed ? item.label : undefined}
+                      className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors min-w-0 ${
                         isActive
                           ? 'bg-admin-800 text-white'
                           : 'text-admin-200 hover:bg-admin-800/50'
                       }`}
                     >
-                      <Icon className="w-5 h-5" />
-                      <span>{item.label}</span>
+                      <Icon className="w-5 h-5 flex-shrink-0" />
+                      {!collapsed && (
+                        <span className="text-sm font-medium truncate">{item.label}</span>
+                      )}
                     </Link>
                   </li>
                 );
@@ -136,25 +154,24 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
             </ul>
           </nav>
 
-          <div className="p-4 border-t border-admin-800">
+          <div className="px-3 py-4 border-t border-admin-800">
             <button
               onClick={handleLogout}
-              className="flex items-center gap-3 px-4 py-3 w-full text-admin-200 hover:bg-admin-800/50 rounded-lg transition-colors"
+              title={collapsed ? 'Logout' : undefined}
+              className="flex items-center gap-3 px-3 py-2.5 w-full text-admin-200 hover:bg-admin-800/50 rounded-lg transition-colors min-w-0"
             >
-              <LogOut className="w-5 h-5" />
-              <span>Logout</span>
+              <LogOut className="w-5 h-5 flex-shrink-0" />
+              {!collapsed && <span className="text-sm font-medium">Logout</span>}
             </button>
           </div>
         </div>
       </aside>
 
-      {/* Main Content */}
-      <div className="lg:pl-64">
-        {/* Top Navigation */}
+      <div className={`${mainPadding} transition-all duration-300`}>
         <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
           <div className="flex items-center justify-between px-4 sm:px-6 lg:px-8 h-16">
             <button
-              onClick={() => setSidebarOpen(true)}
+              onClick={() => setMobileOpen(true)}
               className="lg:hidden text-gray-500 hover:text-gray-700"
             >
               <Menu className="w-6 h-6" />
@@ -180,18 +197,16 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        {/* Page Content */}
         <main className="p-4 sm:p-6 lg:p-8">
           {children}
         </main>
       </div>
 
-      {/* Overlay for mobile */}
-      {sidebarOpen && (
+      {mobileOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        ></div>
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setMobileOpen(false)}
+        />
       )}
     </div>
   );

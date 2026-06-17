@@ -1,2 +1,2 @@
-// Teacher Documents Page - Same as user documents
-export { default } from '@/app/dashboard/documents/page';
+// Teacher Documents — full library with shared textbook upload component
+export { default } from '@/components/documents/DocumentsLibraryPage';

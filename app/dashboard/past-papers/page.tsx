@@ -1,7 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
+import Link from 'next/link';
+import BulkPastPaperUploadPanel from '@/components/past-papers/BulkPastPaperUploadPanel';
+import ExtractionMethodBadge from '@/components/pattern/ExtractionMethodBadge';
+import PatternCoveragePanel from '@/components/pattern/PatternCoveragePanel';
 
 interface PastPaper {
   id: string;
@@ -12,11 +16,18 @@ interface PastPaper {
   examType: string;
   fileName: string;
   processed: boolean;
+  extractionStatus?: string;
+  questionCount?: number;
+  extractionMethod?: string;
   createdAt: string;
 }
 
 export default function PastPapersPage() {
   const router = useRouter();
+  const pathname = usePathname();
+  const isTeacherPortal = pathname.startsWith('/teacher');
+  const reviewBase = isTeacherPortal ? '/teacher/past-papers' : '/dashboard/past-papers';
+  const pastPapersBase = reviewBase;
   const [pastPapers, setPastPapers] = useState<PastPaper[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -34,6 +45,11 @@ export default function PastPapersPage() {
   const [className, setClassName] = useState('');
   const [board, setBoard] = useState('Punjab Board');
   const [examType, setExamType] = useState('final');
+  const [showBulk, setShowBulk] = useState(false);
+  const [showCoverage, setShowCoverage] = useState(false);
+  const [coverageSubject, setCoverageSubject] = useState('Physics');
+  const [coverageChapterStart, setCoverageChapterStart] = useState(1);
+  const [coverageChapterEnd, setCoverageChapterEnd] = useState(3);
 
   useEffect(() => {
     fetchPastPapers();
@@ -111,7 +127,7 @@ export default function PastPapersPage() {
       const data = await response.json();
 
       if (data.success) {
-        setUploadProgress('Processing past paper... This may take a few minutes.');
+        setUploadProgress('Uploaded! Extracting questions — you will review before indexing.');
         
         // Reset form
         setFile(null);
@@ -119,7 +135,6 @@ export default function PastPapersPage() {
         setClassName('');
         setIsMultiYear(false);
         
-        // Refresh list
         setTimeout(() => {
           fetchPastPapers();
           setUploadProgress('');
@@ -160,6 +175,17 @@ export default function PastPapersPage() {
     } catch (error) {
       console.error('Error deleting:', error);
     }
+  };
+
+  const statusLabel = (paper: PastPaper) => {
+    const s = paper.extractionStatus;
+    if (s === 'indexed' || (paper.processed && !s)) return { text: 'Indexed', cls: 'bg-green-100 text-green-800' };
+    if (s === 'pending_review') return { text: 'Review needed', cls: 'bg-amber-100 text-amber-800' };
+    if (s === 'extracting' || s === 'uploaded') return { text: 'Extracting…', cls: 'bg-blue-100 text-blue-800' };
+    if (s === 'failed') return { text: 'Failed', cls: 'bg-red-100 text-red-800' };
+    if (s === 'approved') return { text: 'Indexing…', cls: 'bg-indigo-100 text-indigo-800' };
+    if (paper.processed) return { text: 'Processed', cls: 'bg-green-100 text-green-800' };
+    return { text: 'Processing…', cls: 'bg-yellow-100 text-yellow-800' };
   };
 
   if (loading) {
@@ -337,6 +363,90 @@ export default function PastPapersPage() {
             </div>
           )}
         </form>
+
+        <div className="mt-6 pt-6 border-t border-gray-200">
+          <button
+            type="button"
+            onClick={() => setShowBulk(!showBulk)}
+            className="text-sm font-medium text-blue-600 hover:text-blue-800"
+          >
+            {showBulk ? 'Hide bulk upload' : 'Upload multiple files (bulk queue) →'}
+          </button>
+          {showBulk && (
+            <div className="mt-4">
+              <BulkPastPaperUploadPanel
+                subject={subject}
+                className={className}
+                board={board}
+                examType={examType}
+                singleYear={singleYear}
+                isMultiYear={isMultiYear}
+                yearRange={yearRange}
+                onComplete={fetchPastPapers}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Pattern coverage checker */}
+      <div className="bg-white rounded-lg shadow-md p-6 mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-4">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900">Pattern quality check</h2>
+            <p className="text-sm text-gray-600 mt-1">
+              See if you have enough indexed data for a subject and chapter range
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowCoverage(!showCoverage)}
+            className="text-sm font-medium text-teal-600 hover:text-teal-800"
+          >
+            {showCoverage ? 'Hide checker' : 'Check coverage'}
+          </button>
+        </div>
+        {showCoverage && (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">Subject</label>
+                <input
+                  value={coverageSubject}
+                  onChange={(e) => setCoverageSubject(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">Chapter from</label>
+                <input
+                  type="number"
+                  min={1}
+                  value={coverageChapterStart}
+                  onChange={(e) => setCoverageChapterStart(parseInt(e.target.value) || 1)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">Chapter to</label>
+                <input
+                  type="number"
+                  min={1}
+                  value={coverageChapterEnd}
+                  onChange={(e) => setCoverageChapterEnd(parseInt(e.target.value) || 1)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                />
+              </div>
+            </div>
+            <PatternCoveragePanel
+              subject={coverageSubject}
+              chapterStart={coverageChapterStart}
+              chapterEnd={coverageChapterEnd}
+              mode="smart"
+              pastPapersHref={pastPapersBase}
+            />
+          </>
+        )}
       </div>
 
       {/* Past Papers List */}
@@ -381,6 +491,9 @@ export default function PastPapersPage() {
                     Type
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    Extraction
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Status
                   </th>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -407,17 +520,29 @@ export default function PastPapersPage() {
                       {paper.examType}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      {paper.processed ? (
-                        <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                          Processed
-                        </span>
-                      ) : (
-                        <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
-                          Processing...
-                        </span>
-                      )}
+                      <ExtractionMethodBadge method={paper.extractionMethod} />
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      {(() => {
+                        const st = statusLabel(paper);
+                        return (
+                          <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${st.cls}`}>
+                            {st.text}
+                          </span>
+                        );
+                      })()}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-3">
+                      {(paper.extractionStatus === 'pending_review' ||
+                        paper.extractionStatus === 'failed' ||
+                        paper.extractionStatus === 'indexed') && (
+                        <Link
+                          href={`${reviewBase}/${paper.id}/review`}
+                          className="text-blue-600 hover:text-blue-900"
+                        >
+                          Review
+                        </Link>
+                      )}
                       <button
                         onClick={() => handleDelete(paper.id)}
                         className="text-red-600 hover:text-red-900"
@@ -457,7 +582,16 @@ export default function PastPapersPage() {
             </ul>
           </div>
           <div className="pt-2 border-t border-blue-300">
-            <strong>🔥 How AI Analyzes Papers:</strong>
+            <strong>Review before indexing:</strong>
+            <ul className="ml-4 mt-1 space-y-1">
+              <li>1. Upload PDF → AI extracts questions (Gemini Vision)</li>
+              <li>2. Review extracted MCQs & short/long questions</li>
+              <li>3. Approve → questions indexed for ExamGenie & predictions</li>
+              <li>4. If extraction fails, try OCR fallback on review page</li>
+            </ul>
+          </div>
+          <div className="pt-2 border-t border-blue-300">
+            <strong>How AI Analyzes Papers (after approval):</strong>
             <ul className="ml-4 mt-1 space-y-1">
               <li>✓ Extracts questions, concepts, and methods</li>
               <li>✓ Identifies patterns and frequently repeated topics</li>
