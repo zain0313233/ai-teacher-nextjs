@@ -80,8 +80,31 @@ function subjectCfg(subject: string) {
 function getInitials(name: string) {
   return name.split(' ').map(w => w[0] ?? '').join('').toUpperCase().slice(0, 2) || 'S';
 }
-function fmtDate(d: Date) {
-  return d.toLocaleDateString('en-PK', { month: 'short', day: 'numeric' });
+
+function groupSessionsByDate(sessions: SidebarSession[]): { label: string; items: SidebarSession[] }[] {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const yesterday = new Date(today.getTime() - 86400000);
+  const weekAgo = new Date(today.getTime() - 7 * 86400000);
+
+  const groups: Record<string, SidebarSession[]> = {
+    Today: [],
+    Yesterday: [],
+    'This Week': [],
+    Earlier: [],
+  };
+
+  for (const s of sessions) {
+    const d = new Date(s.date);
+    if (d >= today) groups['Today'].push(s);
+    else if (d >= yesterday) groups['Yesterday'].push(s);
+    else if (d >= weekAgo) groups['This Week'].push(s);
+    else groups['Earlier'].push(s);
+  }
+
+  return Object.entries(groups)
+    .filter(([, items]) => items.length > 0)
+    .map(([label, items]) => ({ label, items }));
 }
 
 // ── Logo ──────────────────────────────────────────────────────────────────────
@@ -104,8 +127,6 @@ export function ChatSidebar({
 }: ChatSidebarProps) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [touchStart, setTouchStart] = useState<number | null>(null);
-
-  const subjects = SUBJECT_GROUPS[level === 'matric' ? 'matric' : group] ?? [];
 
   const handleTouchStart = (e: React.TouchEvent) => setTouchStart(e.touches[0].clientX);
   const handleTouchEnd   = (e: React.TouchEvent) => {
@@ -206,55 +227,49 @@ export function ChatSidebar({
           </button>
         </div>
 
-        {/* ── Session List ── */}
+        {/* ── Session List (Chronological like ChatGPT) ── */}
         <div
-          className="flex-1 overflow-y-auto px-3 pb-2 space-y-3 min-h-0"
+          className="flex-1 overflow-y-auto px-3 pb-2 min-h-0"
           style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(0,201,167,0.18) transparent' }}
         >
-          {subjects.map(subject => {
-            const { icon, color } = subjectCfg(subject);
-            const subs = sessions.filter(s => s.subject === subject);
-            return (
-              <div key={subject}>
-                {/* Subject header */}
-                <div className={`flex items-center gap-1.5 px-2 mb-1 pt-1.5 ${color}`}>
-                  {icon}
-                  <span
-                    className="text-[8.5px] font-bold tracking-[0.18em] uppercase"
+          {sessions.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-10 px-4 text-center">
+              <div className="w-10 h-10 rounded-full bg-[#00C9A7]/10 flex items-center justify-center mb-3">
+                <BookOpen className="w-5 h-5 text-[#00C9A7]/50" />
+              </div>
+              <p className="text-gray-600 text-[11px] leading-relaxed">
+                No chats yet — start a conversation with Ustaad!
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-0.5 pt-1">
+              {groupSessionsByDate(sessions).map(({ label, items }) => (
+                <div key={label}>
+                  <p
+                    className="text-[8.5px] font-bold tracking-[0.15em] uppercase text-gray-700 px-2 pt-3 pb-1.5"
                     style={{ fontFamily: 'var(--font-mono, monospace)' }}
                   >
-                    {subject}
-                  </span>
-                </div>
-
-                {subs.length === 0 ? (
-                  <p className="px-3 py-2 text-gray-800 text-[10px] italic">
-                    No chats yet — ask Ustaad about {subject}!
+                    {label}
                   </p>
-                ) : (
-                  <div className="space-y-0.5">
-                    {subs.map(s => (
+                  {items.map(s => {
+                    const { icon, color } = subjectCfg(s.subject);
+                    return (
                       <div
                         key={s.id}
                         onClick={() => onSelectSession(s.id)}
                         onMouseEnter={() => setHovered(s.id)}
                         onMouseLeave={() => setHovered(null)}
                         className={`
-                          relative flex items-center gap-2 px-3 py-2.5 rounded-xl cursor-pointer transition-all
+                          relative flex items-center gap-2.5 px-3 py-2.5 rounded-xl cursor-pointer transition-all group
                           ${activeSessionId === s.id
                             ? 'bg-[#00C9A7]/[0.08] border-l-[3px] border-[#00C9A7]'
                             : 'hover:bg-[#1A2030] border-l-[3px] border-transparent'}
                         `}
                       >
+                        <div className={`shrink-0 ${color}`}>{icon}</div>
                         <div className="flex-1 min-w-0">
-                          <p
-                            className="text-[9px] text-gray-700 mb-0.5"
-                            style={{ fontFamily: 'var(--font-mono, monospace)' }}
-                          >
-                            {fmtDate(s.date)}
-                          </p>
                           <p className={`text-[11px] truncate leading-snug ${
-                            activeSessionId === s.id ? 'text-gray-300' : 'text-gray-600'
+                            activeSessionId === s.id ? 'text-gray-200' : 'text-gray-500'
                           }`}>
                             {s.preview}
                           </p>
@@ -268,12 +283,12 @@ export function ChatSidebar({
                           </button>
                         )}
                       </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* ── Coming Soon ── */}

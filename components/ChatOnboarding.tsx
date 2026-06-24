@@ -25,6 +25,7 @@ export interface OnboardingResult {
 export interface ChatOnboardingProps {
   studentName: string;
   onComplete: (data: OnboardingResult) => void;
+  skipToFinish?: boolean;
 }
 
 type GroupOption = { value: string; label: string; icon?: React.ReactNode };
@@ -182,14 +183,19 @@ function LevelCard({ icon, title, grade, sub, boards, selected, onClick }: {
 }
 
 // ── Main Component ─────────────────────────────────────────────────────────────
-export function ChatOnboarding({ studentName, onComplete }: ChatOnboardingProps) {
-  const [step,    setStep]    = useState<1 | 2 | 3>(1);
-  const [level,   setLevel]   = useState<'matric' | 'fsc' | null>(null);
-  const [grade,   setGrade]   = useState<number | null>(null);
-  const [board,   setBoard]   = useState<string | null>(null);
-  const [group,   setGroup]   = useState<string | null>(null);
+export function ChatOnboarding({ studentName, onComplete, skipToFinish }: ChatOnboardingProps) {
+  // If skipping, read saved info from localStorage (set during signup)
+  const savedInfo = typeof window !== 'undefined' && skipToFinish
+    ? (() => { try { return JSON.parse(localStorage.getItem('ustaad_student_info') || '{}'); } catch { return {}; } })()
+    : {};
+
+  const [step,    setStep]    = useState<1 | 2 | 3>(skipToFinish ? 3 : 1);
+  const [level,   setLevel]   = useState<'matric' | 'fsc' | null>(skipToFinish ? (savedInfo.level || 'matric') : null);
+  const [grade,   setGrade]   = useState<number | null>(skipToFinish ? (savedInfo.grade || 9) : null);
+  const [board,   setBoard]   = useState<string | null>(skipToFinish ? (savedInfo.board || 'Punjab Board') : null);
+  const [group,   setGroup]   = useState<string | null>(skipToFinish ? (savedInfo.group || 'science') : null);
   const [animOut, setAnimOut] = useState(false);
-  const [allDone, setAllDone] = useState(false);
+  const [allDone, setAllDone] = useState(skipToFinish ? true : false);
 
   useEffect(() => {
     if (step === 3) {
@@ -264,14 +270,10 @@ export function ChatOnboarding({ studentName, onComplete }: ChatOnboardingProps)
           <div className="space-y-7 text-center">
             <AnimIn delay={0}>
               <div className="flex justify-center">
-                <svg viewBox="0 0 72 72" fill="none" width={80} height={80}
+                <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#00C9A7]/15 to-[#00C9A7]/5 border border-[#00C9A7]/30 flex items-center justify-center"
                   style={{ animation: 'logo-breathe 3s ease-in-out infinite' }}>
-                  <rect width="72" height="72" rx="20" fill="rgba(0,201,167,0.1)" />
-                  <rect x="1" y="1" width="70" height="70" rx="19" stroke="#00C9A7" strokeWidth="1.2" strokeOpacity="0.4" />
-                  <polygon points="36,13 60,58 12,58" fill="rgba(0,201,167,0.1)" />
-                  <polygon points="36,22 56,55 16,55" fill="white" fillOpacity="0.88" />
-                  <circle cx="36" cy="36" r="7" fill="#00C9A7" />
-                </svg>
+                  <GraduationCap className="w-10 h-10 text-[#00C9A7]" />
+                </div>
               </div>
             </AnimIn>
 

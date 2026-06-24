@@ -266,7 +266,7 @@ export default function PaperPatterns() {
                       {pattern.lastUsed ? formatDate(pattern.lastUsed) : 'Never used'}
                     </div>
                     <Link
-                      href={`/dashboard/generate?pattern=${pattern.id}`}
+                      href={`/dashboard/exam-genie?tab=quiz`}
                       className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700 transition-colors"
                     >
                       <PlayCircle className="w-3.5 h-3.5" />

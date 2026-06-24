@@ -158,12 +158,12 @@ export default function PatternPreviewModal({
       />
 
       {/* Modal */}
-      <div className="fixed inset-0 z-50 overflow-y-auto print:relative print:inset-auto">
+      <div className="pattern-preview-modal fixed inset-0 z-50 overflow-y-auto print:relative print:inset-auto">
         <div className="flex min-h-full items-center justify-center p-4 print:p-0">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col print:max-w-none print:max-h-none print:shadow-none">
+          <div className="pattern-preview-shell bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col print:max-w-none print:max-h-none print:shadow-none">
             {/* Modal Header */}
-            <div className="flex items-center justify-between p-6 border-b border-gray-200 print:hidden">
-              <h2 className="text-xl font-semibold text-gray-900">Pattern Preview</h2>
+            <div className="pattern-preview-chrome flex items-center justify-between p-6 border-b print:hidden">
+              <h2 className="text-xl font-semibold">Pattern Preview</h2>
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleDownloadWord}
@@ -181,18 +181,18 @@ export default function PatternPreviewModal({
                 </button>
                 <button
                   onClick={onClose}
-                  className="p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+                  className="pattern-preview-close p-2 rounded-lg transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
 
-            {/* Document Content */}
-            <div className="flex-1 overflow-y-auto p-8 print:p-0">
+            {/* Document Content — light paper (readable in dark-portal) */}
+            <div className="pattern-preview-scroll flex-1 overflow-y-auto p-6 sm:p-8 print:p-0">
               <div 
                 ref={contentRef}
-                className="bg-white max-w-[210mm] mx-auto shadow-lg print:shadow-none"
+                className="pattern-preview-paper bg-white max-w-[210mm] mx-auto shadow-lg print:shadow-none text-gray-900"
                 style={{ 
                   minHeight: '297mm',
                   padding: '25mm 20mm',
@@ -201,47 +201,47 @@ export default function PatternPreviewModal({
               >
                 {/* Header */}
                 <div className="text-center mb-8 pb-6 border-b-2 border-gray-800">
-                  <h1 className="text-3xl font-bold mb-3">{patternName}</h1>
+                  <h1 className="text-3xl font-bold text-gray-900 mb-3">{patternName}</h1>
                   <p className="text-lg text-gray-700">Subject: {subject}</p>
                 </div>
 
                 {/* Info Section */}
-                <div className="mb-6 grid grid-cols-2 gap-4 text-sm">
+                <div className="mb-6 grid grid-cols-2 gap-4 text-sm text-gray-800">
                   <div className="flex justify-between border-b border-gray-300 pb-2">
-                    <span className="font-semibold">Total Marks:</span>
+                    <span className="font-semibold text-gray-900">Total Marks:</span>
                     <span>{totalMarks}</span>
                   </div>
                   <div className="flex justify-between border-b border-gray-300 pb-2">
-                    <span className="font-semibold">Duration:</span>
+                    <span className="font-semibold text-gray-900">Duration:</span>
                     <span>{duration}</span>
                   </div>
                   <div className="flex justify-between border-b border-gray-300 pb-2">
-                    <span className="font-semibold">Total Sections:</span>
+                    <span className="font-semibold text-gray-900">Total Sections:</span>
                     <span>{sections.length}</span>
                   </div>
                   <div className="flex justify-between border-b border-gray-300 pb-2">
-                    <span className="font-semibold">Total Questions:</span>
+                    <span className="font-semibold text-gray-900">Total Questions:</span>
                     <span>{sections.reduce((sum, s) => sum + s.numberOfQuestions, 0)}</span>
                   </div>
                 </div>
 
                 {/* Instructions */}
                 {instructions && (
-                  <div className="mb-6 p-4 bg-gray-50 border-l-4 border-gray-800">
-                    <p className="font-semibold mb-2">Instructions:</p>
+                  <div className="mb-6 p-4 bg-gray-50 border-l-4 border-gray-800 text-gray-800">
+                    <p className="font-semibold text-gray-900 mb-2">Instructions:</p>
                     <p className="text-sm whitespace-pre-wrap">{instructions}</p>
                   </div>
                 )}
 
                 {/* Sections Table */}
-                <table className="w-full mb-8 border-collapse border border-gray-800">
+                <table className="w-full mb-8 border-collapse border border-gray-800 text-gray-900">
                   <thead>
                     <tr className="bg-gray-100">
-                      <th className="border border-gray-800 p-2 text-left">Section</th>
-                      <th className="border border-gray-800 p-2 text-left">Question Type</th>
-                      <th className="border border-gray-800 p-2 text-center">Questions</th>
-                      <th className="border border-gray-800 p-2 text-center">Marks/Q</th>
-                      <th className="border border-gray-800 p-2 text-center">Total</th>
+                      <th className="border border-gray-800 p-2 text-left text-gray-900">Section</th>
+                      <th className="border border-gray-800 p-2 text-left text-gray-900">Question Type</th>
+                      <th className="border border-gray-800 p-2 text-center text-gray-900">Questions</th>
+                      <th className="border border-gray-800 p-2 text-center text-gray-900">Marks/Q</th>
+                      <th className="border border-gray-800 p-2 text-center text-gray-900">Total</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -252,17 +252,17 @@ export default function PatternPreviewModal({
                         : `${section.numberOfQuestions}`;
                       
                       return (
-                        <tr key={section.name}>
-                          <td className="border border-gray-800 p-2">
+                        <tr key={section.name} className="bg-white">
+                          <td className="border border-gray-800 p-2 text-gray-900">
                             {section.name}
                             {section.notes && (
                               <div className="text-xs text-gray-500 mt-1 italic">{section.notes}</div>
                             )}
                           </td>
-                          <td className="border border-gray-800 p-2">{section.questionType}</td>
-                          <td className="border border-gray-800 p-2 text-center">{questionsText}</td>
-                          <td className="border border-gray-800 p-2 text-center">{section.marksPerQuestion}</td>
-                          <td className="border border-gray-800 p-2 text-center font-semibold">
+                          <td className="border border-gray-800 p-2 text-gray-900">{section.questionType}</td>
+                          <td className="border border-gray-800 p-2 text-center text-gray-900">{questionsText}</td>
+                          <td className="border border-gray-800 p-2 text-center text-gray-900">{section.marksPerQuestion}</td>
+                          <td className="border border-gray-800 p-2 text-center font-semibold text-gray-900">
                             {toAttempt * section.marksPerQuestion}
                           </td>
                         </tr>
@@ -279,8 +279,8 @@ export default function PatternPreviewModal({
                     : '';
                   
                   return (
-                    <div key={sectionIdx} className="mb-8 page-break-inside-avoid">
-                      <h2 className="text-xl font-bold mb-4 pb-2 border-b border-gray-800">
+                    <div key={sectionIdx} className="mb-8 page-break-inside-avoid text-gray-900">
+                      <h2 className="text-xl font-bold text-gray-900 mb-4 pb-2 border-b border-gray-800">
                         {section.name}: {section.questionType} ({toAttempt * section.marksPerQuestion} marks){attemptText}
                       </h2>
                       {section.notes && (
@@ -292,7 +292,7 @@ export default function PatternPreviewModal({
                       <div className="space-y-4">
                         {Array.from({ length: section.numberOfQuestions }, (_, qIdx) => (
                           <div key={qIdx} className="ml-4">
-                            <p className="font-semibold">
+                            <p className="font-semibold text-gray-800">
                               Q{qIdx + 1}. [{section.questionType}] ({section.marksPerQuestion} marks)
                             </p>
                           </div>

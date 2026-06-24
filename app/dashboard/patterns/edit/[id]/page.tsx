@@ -215,6 +215,10 @@ export default function EditPattern({ params }: { params: { id: string } }) {
                     <option value="MCQ">MCQ</option>
                     <option value="Short Answer">Short Answer</option>
                     <option value="Long Answer">Long Answer</option>
+                    <option value="Numerical">Numerical</option>
+                    <option value="Practical">Practical</option>
+                    <option value="Essay">Essay</option>
+                    <option value="Case Study">Case Study</option>
                     <option value="True/False">True/False</option>
                   </select>
                 </div>

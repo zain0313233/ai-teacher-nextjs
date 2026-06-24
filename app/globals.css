@@ -187,6 +187,114 @@
 .dark-portal ::-webkit-scrollbar-thumb      { background: #2A2F3E; border-radius: 3px; }
 .dark-portal ::-webkit-scrollbar-thumb:hover{ background: #00C9A7; }
 
+/* ─── Pattern preview modal (teacher dark-portal) ─────────────────────────── */
+.dark-portal .pattern-preview-shell {
+  background-color: #1A1F2E !important;
+  border: 1px solid #2A2F3E;
+}
+.dark-portal .pattern-preview-chrome {
+  background-color: #1A1F2E !important;
+  border-color: #2A2F3E !important;
+  color: #ffffff !important;
+}
+.dark-portal .pattern-preview-chrome h2 {
+  color: #ffffff !important;
+}
+.dark-portal .pattern-preview-scroll {
+  background-color: #0F1117 !important;
+}
+.dark-portal .pattern-preview-close {
+  color: #CBD5E1 !important;
+}
+.dark-portal .pattern-preview-close:hover {
+  background-color: #232938 !important;
+  color: #ffffff !important;
+}
+
+/* Document area stays paper-white with dark ink (overrides dark-portal remaps) */
+.dark-portal .pattern-preview-paper {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+}
+.dark-portal .pattern-preview-paper .text-gray-900 { color: #111827 !important; }
+.dark-portal .pattern-preview-paper .text-gray-800 { color: #1f2937 !important; }
+.dark-portal .pattern-preview-paper .text-gray-700 { color: #374151 !important; }
+.dark-portal .pattern-preview-paper .text-gray-600 { color: #4b5563 !important; }
+.dark-portal .pattern-preview-paper .text-gray-500 { color: #6b7280 !important; }
+.dark-portal .pattern-preview-paper .bg-gray-50  { background-color: #f9fafb !important; }
+.dark-portal .pattern-preview-paper .bg-gray-100 { background-color: #f3f4f6 !important; }
+.dark-portal .pattern-preview-paper .bg-white    { background-color: #ffffff !important; }
+.dark-portal .pattern-preview-paper .border-gray-300 { border-color: #d1d5db !important; }
+.dark-portal .pattern-preview-paper .border-gray-800 { border-color: #1f2937 !important; }
+.dark-portal .pattern-preview-paper tbody tr,
+.dark-portal .pattern-preview-paper tbody tr:hover {
+  background-color: #ffffff !important;
+}
+.dark-portal .pattern-preview-paper thead tr {
+  background-color: #f3f4f6 !important;
+}
+
+/* Exam generate — success panel & loading modal in dark-portal */
+.dark-portal .exam-results-panel {
+  background-color: #1A1F2E !important;
+  border-color: rgba(34, 197, 94, 0.45) !important;
+}
+.dark-portal .exam-results-panel .text-gray-900 { color: #ffffff !important; }
+.dark-portal .exam-results-panel .text-gray-600 { color: #CBD5E1 !important; }
+.dark-portal .exam-results-panel .text-gray-500 { color: #8B92A5 !important; }
+.dark-portal .exam-generating-modal {
+  background-color: #1A1F2E !important;
+}
+.dark-portal .exam-generating-modal .text-gray-900 { color: #ffffff !important; }
+.dark-portal .exam-generating-modal .text-gray-600 { color: #CBD5E1 !important; }
+
+/* AI Exam Assistant chat (teacher dark-portal) */
+.dark-portal .exam-assistant-panel {
+  background-color: #1A1F2E !important;
+  border-color: #2A2F3E !important;
+}
+.dark-portal .exam-assistant-context {
+  background-color: #0F1117 !important;
+  border-color: #2A2F3E !important;
+  color: #CBD5E1 !important;
+}
+.dark-portal .exam-assistant-bubble {
+  background-color: #232938 !important;
+  color: #e2e8f0 !important;
+}
+.dark-portal .exam-assistant-bubble .text-gray-700 {
+  color: #CBD5E1 !important;
+}
+.dark-portal .exam-assistant-suggestion {
+  background-color: rgba(59, 130, 246, 0.15) !important;
+  color: #93c5fd !important;
+}
+.dark-portal .exam-assistant-suggestion:hover {
+  background-color: rgba(59, 130, 246, 0.25) !important;
+}
+.dark-portal .exam-assistant-input {
+  background-color: #0F1117 !important;
+  border-color: #2A2F3E !important;
+  color: #e2e8f0 !important;
+}
+.dark-portal .exam-assistant-chips {
+  background-color: rgba(59, 130, 246, 0.12) !important;
+  border-color: #3b82f6 !important;
+}
+.dark-portal .exam-assistant-chips .text-blue-900 {
+  color: #93c5fd !important;
+}
+.dark-portal .exam-assistant-chip-input {
+  background-color: #0F1117 !important;
+  border-color: #2A2F3E !important;
+  color: #e2e8f0 !important;
+}
+.dark-portal .exam-assistant-resolved-tag {
+  background-color: #232938 !important;
+  border-color: #3b82f6 !important;
+  color: #93c5fd !important;
+}
+
 /* ══════════════════════════════════════════════════════════════════════════════
    END DARK PORTAL THEME
    ══════════════════════════════════════════════════════════════════════════════ */
@@ -213,3 +321,65 @@
 .ustaad-dot            { animation: dotBounce   1.2s ease-in-out infinite; }
 .ustaad-pulse-soft     { animation: pulseSoft   3s   ease-in-out infinite; }
 .ustaad-chip-pulse     { animation: chipPulse   2.8s ease-in-out infinite; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+   MARKETING LANDING PAGE — Animations & Polish
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* Smooth scroll behavior for anchor links */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Landing page link hover underline effect */
+.landing-link {
+  position: relative;
+}
+.landing-link::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(to right, #2563eb, #7c3aed);
+  transition: width 0.3s ease;
+}
+.landing-link:hover::after {
+  width: 100%;
+}
+
+/* ── Chat Markdown Styles ────────────────────────────────────────── */
+.chat-markdown .katex {
+  font-size: 1.05em;
+  color: #e2e8f0;
+}
+.chat-markdown .katex-display {
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.75rem;
+  background: rgba(0, 201, 167, 0.04);
+  border-radius: 0.5rem;
+  border: 1px solid rgba(0, 201, 167, 0.12);
+  overflow-x: auto;
+}
+.chat-markdown .katex-display > .katex {
+  font-size: 1.15em;
+}
+.chat-markdown pre code.hljs {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.8rem;
+}
+.chat-markdown table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.chat-markdown th,
+.chat-markdown td {
+  text-align: left;
+}
+.chat-markdown hr {
+  border-color: rgba(255, 255, 255, 0.08);
+}
