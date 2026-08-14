@@ -14,6 +14,7 @@ import {
   Users,
   ChevronLeft,
   ChevronRight,
+  Video,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
@@ -69,6 +70,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { path: '/dashboard/ustaad', label: 'Ustaad AI', icon: MessageSquare },
     { path: '/dashboard/classes', label: 'My Classes', icon: Users },
+    { path: '/dashboard/lectures', label: 'Lectures', icon: Video },
     { path: '/dashboard/exam-genie', label: 'ExamGenie', icon: Brain },
     { path: '/dashboard/settings', label: 'Settings', icon: Settings },
   ];
@@ -145,7 +147,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 const isActive =
                   pathname === item.path ||
                   (item.path === '/dashboard/exam-genie' && pathname.startsWith('/dashboard/exam-genie')) ||
-                  (item.path === '/dashboard/classes' && pathname.startsWith('/dashboard/classes'));
+                  (item.path === '/dashboard/classes' && pathname.startsWith('/dashboard/classes')) ||
+                  (item.path === '/dashboard/lectures' && pathname.startsWith('/dashboard/lectures'));
                 return (
                   <li key={item.path}>
                     <Link

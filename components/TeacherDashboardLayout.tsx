@@ -19,6 +19,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Users,
+  Video,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
@@ -71,6 +72,7 @@ export function TeacherDashboardLayout({ children }: { children: React.ReactNode
   const menuItems = [
     { path: '/teacher', label: 'Dashboard', icon: LayoutDashboard },
     { path: '/teacher/classes', label: 'My Classes', icon: Users },
+    { path: '/teacher/lectures', label: 'Lectures', icon: Video },
     { path: '/teacher/documents', label: 'Documents', icon: FileText },
     { path: '/teacher/past-papers', label: 'Past Papers', icon: FileStack },
     { path: '/teacher/paper-patterns', label: 'Pattern Analysis', icon: TrendingUp },

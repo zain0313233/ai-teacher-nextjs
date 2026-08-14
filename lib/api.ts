@@ -864,6 +864,96 @@ class ApiClient {
       body: JSON.stringify(data),
     });
   }
+
+  // ── Lectures (Lecture Maker) ──────────────────────────────────────────────
+
+  async getMyLectures(params?: { subject?: string; chapterNumber?: number }) {
+    const qs = new URLSearchParams();
+    if (params?.subject) qs.set('subject', params.subject);
+    if (params?.chapterNumber != null) qs.set('chapterNumber', String(params.chapterNumber));
+    const q = qs.toString();
+    return this.request<ApiResponse>(`/lectures/mine${q ? `?${q}` : ''}`);
+  }
+
+  async createLecture(data: {
+    title: string;
+    url: string;
+    subject: string;
+    classGrade?: string;
+    board?: string;
+    chapterNumber?: number;
+    chapterName?: string;
+    topic?: string;
+    language?: string;
+    thumbnailUrl?: string;
+  }) {
+    return this.request<ApiResponse>('/lectures', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateLecture(id: string, data: Record<string, unknown>) {
+    return this.request<ApiResponse>(`/lectures/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteLecture(id: string) {
+    return this.request<ApiResponse>(`/lectures/${id}`, { method: 'DELETE' });
+  }
+
+  async suggestLectures(data: {
+    subject: string;
+    topic?: string;
+    classGrade?: string;
+    board?: string;
+    chapterName?: string;
+  }) {
+    return this.request<ApiResponse>('/lectures/suggest', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async approveLectureSuggestion(data: {
+    title: string;
+    url: string;
+    subject: string;
+    classGrade?: string;
+    board?: string;
+    chapterNumber?: number;
+    chapterName?: string;
+    topic?: string;
+    thumbnailUrl?: string;
+  }) {
+    return this.request<ApiResponse>('/lectures/approve-suggestion', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async shareLecture(lectureId: string, classroomId: string) {
+    return this.request<ApiResponse>(`/lectures/${lectureId}/share`, {
+      method: 'POST',
+      body: JSON.stringify({ classroomId }),
+    });
+  }
+
+  async unshareLecture(lectureId: string, classroomId: string) {
+    return this.request<ApiResponse>(`/lectures/${lectureId}/share/${classroomId}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async getClassroomLectures(classroomId: string) {
+    return this.request<ApiResponse>(`/lectures/classroom/${classroomId}`);
+  }
+
+  async getMySharedLectures() {
+    return this.request<ApiResponse>('/lectures/for-me');
+  }
 }
 
 export const api = new ApiClient();
