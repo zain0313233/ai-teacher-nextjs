@@ -1,6 +1,8 @@
 # AI Teacher Assistant - Next.js
 
-This is the Next.js 15 conversion of the AI Teacher Assistant platform, originally built with Vite + React.
+**Full project logic (portals, modules, env):** see [`../PROJECT_DOCUMENTATION.md`](../PROJECT_DOCUMENTATION.md).
+
+This is the Next.js frontend for Ustaad AI (student, teacher, and admin portals).
 
 ## Tech Stack
 
